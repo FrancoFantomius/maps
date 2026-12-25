@@ -1,0 +1,18 @@
+/* css/page-footer.css - M3 Static Documentation Footer */
+
+.page-footer {
+  padding: 1.25rem 2rem;
+  border-top: 1px solid var(--md-sys-color-outline-variant, var(--border-subtle));
+  background-color: var(--md-sys-color-surface-container-low, var(--bg-card));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.page-footer-sync-tag {
+  font-size: 0.8125rem;
+  color: var(--md-sys-color-on-surface-variant, var(--text-muted));
+  font-weight: 500;
+}
+

@@ -1,6 +1,6 @@
 // tests/db.test.js
 import { describe, it, expect, beforeEach } from 'vitest';
-import { saveSyncSettings, getSyncSettings, savePlace, loadAllPlaces, deletePlaceFromDB, startSync, stopSync, FILEN_SYNC_DIR, FILEN_SYNC_FILE } from '../js/db.js';
+import { saveSyncSettings, getSyncSettings, savePlace, loadAllPlaces, deletePlaceFromDB, startSync, stopSync, FILEN_SYNC_DIR, FILEN_SYNC_FILE } from '../js/db/index.js';
 
 describe('db module', () => {
   beforeEach(async () => {
@@ -22,15 +22,19 @@ describe('db module', () => {
       expect(settings.email).toBeDefined();
     });
 
-    it('saves and retrieves sync settings', async () => {
+    it('saves and retrieves sync settings with storage quota', async () => {
       await saveSyncSettings({
         email: 'test@example.com',
         homeAddress: { lat: 45.438, lng: 10.993, address: 'Verona' },
+        storageTotal: 50 * 1024 * 1024 * 1024,
+        storageUsed: 5 * 1024 * 1024 * 1024
       });
 
       const updated = await getSyncSettings();
       expect(updated.email).toBe('test@example.com');
       expect(updated.homeAddress).toEqual({ lat: 45.438, lng: 10.993, address: 'Verona' });
+      expect(updated.storageTotal).toBe(50 * 1024 * 1024 * 1024);
+      expect(updated.storageUsed).toBe(5 * 1024 * 1024 * 1024);
     });
   });
 
@@ -91,6 +95,44 @@ describe('db module', () => {
     it('uses Apps/maps as the Filen cloud sync directory', () => {
       expect(FILEN_SYNC_DIR).toBe('/Apps/maps');
       expect(FILEN_SYNC_FILE).toBe('/Apps/maps/places.json');
+    });
+  });
+
+  describe('Paths storage', () => {
+    it('saves a path and retrieves it in loadAllPaths', async () => {
+      const { savePath, loadAllPaths, deletePathFromDB } = await import('../js/db/index.js');
+      const pathId = 'path_' + Date.now();
+      await savePath(pathId, {
+        name: 'River Path',
+        points: [{ lat: 45.438, lng: 10.993 }, { lat: 45.440, lng: 10.995 }],
+        distance: 250,
+        mode: 'path'
+      });
+
+      const paths = await loadAllPaths();
+      const match = paths.find(p => p.id === pathId);
+      expect(match).toBeDefined();
+      expect(match.name).toBe('River Path');
+      expect(match.points.length).toBe(2);
+      expect(match.distance).toBe(250);
+
+      // Cleanup
+      await deletePathFromDB(pathId);
+    });
+
+    it('deletes a path from the database', async () => {
+      const { savePath, loadAllPaths, deletePathFromDB } = await import('../js/db/index.js');
+      const pathId = 'path_delete_' + Date.now();
+      await savePath(pathId, {
+        name: 'Temporary Path',
+        points: [{ lat: 45.0, lng: 10.0 }, { lat: 45.1, lng: 10.1 }]
+      });
+
+      await deletePathFromDB(pathId);
+
+      const paths = await loadAllPaths();
+      const match = paths.find(p => p.id === pathId);
+      expect(match).toBeUndefined();
     });
   });
 });

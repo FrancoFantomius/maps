@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-25
+
+### Added
+- **Material Design 3 Redesign**: Migrated the UI to `@francofantomius/material-components`, replacing Tailwind CSS and the previous styling, including the account, login, FAB, search, results, settings, and sidebar interfaces.
+- **Public Transit**: Added transit layers, a transit cache, and a transit details section in the sidebar with a loading state.
+- **Saved Paths / GPX**: Added support for importing, storing, syncing, and displaying saved paths (GPX), including a path modal.
+- **Trekking Integration**: Added trekking-related map and settings support.
+- **Localized Map Styles**: Added localized style support for the map, including localized labels.
+- **URL Location Toggle**: Added a setting to enable/disable reflecting the current location in the URL.
+- **Mobile Improvements**: Improved the mobile layout for the header search, layer switcher, map controls, and sidebar.
+- **Responsive Directions / Measurement Sheets**: The directions (`nav-sheet`) and measurement (`measure-sheet`) sheets are side sheets on desktop and drag-resizable `md-bottom-sheet`s on mobile (≤767px), swapped automatically when the viewport crosses the breakpoint (deferred while a sheet is open). Dragging the handle contracts/expands them into a peek state instead of dismissing them, keeping the mode selector, waypoints, and summary visible while hiding the turn-by-turn list / point list.
+- **Tests**: Added and updated tests covering paths, transit caching, localized styles, GPS, account, HUD, search, settings, and the map, including `syncResponsiveSheet` breakpoint swapping and the routing `handleClick` destination guard.
+
+### Changed
+- **Icons**: Replaced the Material Symbols font with local SVG icons (`img/M3icons/`), removing the subset font asset.
+- **MapLibre GL JS**: Updated to MapLibre GL JS v6, with 3D rendering fixes.
+- **Measurement Rework**: Reworked the distance/area measurement tools and UI.
+- **Sidebar Rework**: Reworked the sidebar and its place-details presentation.
+- **Home Address**: Improved home address handling.
+- **Search**: Added a search preview and a dedicated search result list.
+- **Dependencies**: Updated project dependencies, including `@francofantomius/material-components` and MapLibre GL JS.
+- **Mobile Measurement Mode Buttons**: On mobile, unselected measurement-mode buttons are now icon-only (the selected button keeps its label), with `aria-label`s retained.
+- **Direction Step Icons**: Turn-by-turn step icons now render via `<md-icon>` (local SVG) instead of Material Icons font glyphs, completing the SVG icon migration for directions.
+- **Sheets Start Expanded**: Directions and measurement sheets reopen expanded, and a newly calculated route expands a drag-contracted directions sheet so the new directions are visible.
+
+### Fixed
+- **Routing**: Fixed routing issues and improved routing behaviour, including a map click no longer overwriting the destination once both start and end are set (alternative-route clicks still promote via their layer handler).
+- **Settings Panel**: Fixed settings panel issues across the rework.
+- **GPS**: Fixed GPS-related behaviour, including the locating animation.
+
 ## [1.4.0] - 2026-08-14
 
 ### Added

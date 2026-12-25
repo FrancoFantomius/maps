@@ -1,0 +1,1213 @@
+/* css/sidebar.css - Material Design 3 Side-Sheets (Saved Places, Place Details, Measure Distance, Directions) */
+
+#place-details-sheet,
+#saved-places-sheet,
+#measure-sheet,
+#nav-sheet {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  height: 100dvh;
+  z-index: 1020;
+  pointer-events: auto;
+  --md-side-sheet-width: 416px;
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05));
+}
+
+#place-details-sheet:not([open]),
+#saved-places-sheet:not([open]),
+#measure-sheet:not([open]),
+#nav-sheet:not([open]) {
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  #place-details-sheet,
+  #saved-places-sheet,
+  #measure-sheet {
+    --md-side-sheet-width: 100vw;
+    max-width: 100vw;
+  }
+  /* #nav-sheet / #measure-sheet are swapped to <md-bottom-sheet> by
+     syncResponsiveSheet() (js/hud/ui.js); anchor them to the bottom
+     instead of the side. */
+  md-bottom-sheet#nav-sheet,
+  md-bottom-sheet#measure-sheet {
+    --md-bottom-sheet-max-width: 100%;
+    --md-bottom-sheet-max-height: 85dvh;
+  }
+  /* Drag-contracted peek: keep the mode selector, waypoints and
+     route summary visible, hide the (long) turn-by-turn list. */
+  md-bottom-sheet#nav-sheet.nav-collapsed {
+    --md-bottom-sheet-max-height: 42dvh;
+  }
+  md-bottom-sheet#nav-sheet.nav-collapsed #nav-steps-list {
+    display: none;
+  }
+  /* Drag-contracted peek for measure: keep the title, mode selector
+     and total/travel-time summary visible, hide the point list and
+     save actions so more of the map is visible. */
+  md-bottom-sheet#measure-sheet.measure-collapsed {
+    --md-bottom-sheet-max-height: 42dvh;
+  }
+  md-bottom-sheet#measure-sheet.measure-collapsed .measure-breakdown-section,
+  md-bottom-sheet#measure-sheet.measure-collapsed .measure-footer-actions {
+    display: none;
+  }
+}
+
+.sheet-top-spacer {
+  height: 5.25rem;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Mobile-only back button: on desktop the search bar's menu/back
+   button handles returning, and the spacer only reserves room for
+   the floating search bar. */
+.sheet-back-btn {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sheet-mobile-header {
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 3.5rem;
+    padding: 1rem 0.75rem 0.25rem;
+  }
+
+  .sheet-back-btn {
+    display: inline-flex;
+  }
+}
+
+/* ==========================================================================
+   Saved Places Sheet Styles
+   ========================================================================== */
+
+.saved-places-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.saved-places-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.saved-places-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.saved-places-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.saved-places-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background-color: var(--color-indigo, #6366f1);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.saved-places-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.saved-markers-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.saved-places-expand-container {
+  padding: 0.5rem 0.75rem 0.75rem 0.75rem;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.saved-places-expand-container.hidden {
+  display: none !important;
+}
+
+/* Mobile-only Sign In prompt under the saved markers. Shown only on
+   mobile (the header Sign In button is hidden there); updateProfileUI
+   hides it when already signed in. */
+.saved-places-signin {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .saved-places-signin {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 0.75rem 0.75rem;
+  }
+
+  .saved-places-signin-text {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary, #475569);
+    text-align: center;
+  }
+}
+
+.marker-item {
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.marker-leading-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--bg-subtle, rgba(0, 0, 0, 0.04));
+  position: relative;
+  flex-shrink: 0;
+}
+
+.marker-color-dot {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bg-card-solid, #ffffff);
+}
+
+.marker-category-emoji {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.markers-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+}
+
+.markers-empty-icon {
+  font-size: 3rem;
+  opacity: 0.4;
+  margin-bottom: 0.25rem;
+}
+
+.markers-empty-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.markers-empty-desc {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.4;
+  max-width: 240px;
+}
+
+/* ==========================================================================
+   Saved Paths Styles
+   ========================================================================== */
+
+.saved-paths-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.saved-paths-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.saved-paths-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.saved-paths-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.saved-paths-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.saved-paths-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.saved-paths-expand-container {
+  padding: 0.5rem 0.75rem 0.75rem 0.75rem;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.saved-paths-expand-container.hidden {
+  display: none !important;
+}
+
+.path-item {
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.path-leading-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--bg-subtle, rgba(0, 0, 0, 0.04));
+  flex-shrink: 0;
+}
+
+.path-leading-icon {
+  font-size: 1.25rem;
+  color: var(--color-indigo, #6366f1);
+}
+
+.path-actions-end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.btn-edit-path,
+.btn-download-path,
+.btn-delete-path {
+  --md-icon-button-size: 32px;
+  --md-icon-button-icon-size: 18px;
+  color: var(--text-muted);
+}
+
+.btn-edit-path:hover,
+.btn-download-path:hover,
+.btn-delete-path:hover {
+  color: var(--text-primary);
+}
+
+.paths-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Place Details Sheet Styles
+   ========================================================================== */
+
+.sheet-image-container {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+  background-color: var(--bg-subtle);
+  flex-shrink: 0;
+}
+
+.sheet-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sheet-image-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.3) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.sheet-actions-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.sheet-actions-row md-button {
+  flex: 1;
+  min-width: 120px;
+}
+
+.sheet-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin-bottom: 0.625rem;
+}
+
+.sheet-coords-section {
+  margin-bottom: 0.75rem;
+}
+
+.sheet-info-card {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.sheet-info-icon {
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  margin-top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sheet-info-text {
+  flex: 1;
+  word-break: break-word;
+  align-self: center;
+}
+
+#sheet-notes-section {
+  align-items: flex-start;
+}
+
+#sheet-notes-section .sheet-info-icon {
+  margin-top: 2px;
+}
+
+.sheet-shop-card {
+  flex-direction: column;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  gap: 0.5rem;
+}
+
+.sheet-shop-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.5rem;
+  width: 100%;
+}
+
+.sheet-shop-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.sheet-shop-label {
+  font-weight: 500;
+  color: var(--text-muted);
+  min-width: 3.5rem;
+}
+
+.sheet-shop-val {
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.sheet-shop-icon {
+  font-size: 1rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.sheet-shop-link {
+  color: var(--color-indigo, #6366f1);
+  text-decoration: none;
+  word-break: break-all;
+  font-weight: 500;
+}
+
+.sheet-shop-link:hover {
+  text-decoration: underline;
+}
+
+.sheet-wiki-card {
+  flex-direction: column;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  gap: 0.5rem;
+}
+
+.sheet-wiki-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.sheet-wiki-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.sheet-wiki-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-indigo, #6366f1);
+  text-decoration: none;
+  margin-top: 0.25rem;
+}
+
+.sheet-wiki-more:hover {
+  text-decoration: underline;
+}
+
+.sheet-credits {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 0.5rem 0;
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sheet-credits a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.sheet-credits a:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Distance Measurement Sheet Styles
+   ========================================================================== */
+
+.measure-sheet-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.measure-sheet-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.measure-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.measure-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0.25rem 0 0 0;
+  line-height: 1.4;
+}
+
+.measure-mode-wrapper {
+  margin-bottom: 0.75rem;
+}
+
+.measure-mode-group {
+  width: 100%;
+}
+
+.measure-mode-group md-button {
+  flex: 1;
+}
+
+/* Mobile only: contract unselected mode buttons to icon-only (the
+   selected/filled button keeps its label and grows), mirroring the
+   nav-mode-group treatment but scoped to the 767px breakpoint so
+   desktop keeps all three labels. Selection is signalled solely by
+   the `variant` attribute toggled in updateModeButtonsUI(), and each
+   button already carries an aria-label for the icon-only state. */
+@media (max-width: 767px) {
+  .measure-mode-group md-button {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: flex 0.2s ease;
+  }
+
+  .measure-mode-group md-button[variant="filled"] {
+    flex: 1.4 1 0;
+  }
+
+  .measure-mode-group md-button:not([variant="filled"]) span {
+    display: none !important;
+  }
+}
+
+.measure-summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
+}
+
+.measure-summary-label {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.measure-total-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.measure-travel-time-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: 0.375rem;
+}
+
+.measure-travel-time-label {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.measure-travel-time-row {
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.measure-time-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.measure-time-mode {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.measure-time-separator {
+  color: var(--border-subtle);
+  font-weight: 700;
+}
+
+.measure-estimates {
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.125rem;
+}
+
+.measure-breakdown-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 1rem;
+}
+
+.measure-breakdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.measure-breakdown-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.measure-clear-btn {
+  background: none;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--md-sys-color-primary, #6366f1);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.measure-clear-btn:hover {
+  text-decoration: underline;
+  background-color: var(--bg-subtle);
+}
+
+.measure-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: calc(100vh - 380px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.measure-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.measure-empty-icon {
+  font-size: 2.25rem;
+  opacity: 0.4;
+  margin-bottom: 0.5rem;
+}
+
+.measure-empty-text {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.measure-point-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.measure-point-item:hover {
+  background-color: var(--bg-card-hover, rgba(0,0,0,0.04));
+  border-color: var(--color-teal, #14b8a6);
+}
+
+.measure-point-badge {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background-color: var(--color-teal, #14b8a6);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.measure-point-coords {
+  flex: 1;
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.measure-point-delete {
+  --md-icon-button-size: 28px;
+  --md-icon-button-icon-size: 18px;
+  color: var(--text-muted);
+}
+
+.measure-segment-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0.25rem 0.625rem;
+  position: relative;
+}
+
+.measure-segment-line {
+  position: absolute;
+  left: 1.3125rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--border-subtle);
+}
+
+.measure-segment-info {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0;
+  margin-left: 1.625rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.measure-segment-icon {
+  font-size: 0.875rem;
+  color: var(--color-teal, #14b8a6);
+}
+
+.measure-segment-distance {
+  color: var(--text-secondary, var(--text-primary));
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.measure-footer-actions {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.measure-footer-actions md-button {
+  flex: 1;
+}
+
+/* ==========================================================================
+   Navigation & Directions Sheet Styles
+   ========================================================================== */
+
+.nav-mode-wrapper {
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+}
+
+.nav-mode-group {
+  width: 100%;
+  --md-sys-shape-corner-extra-small: 0px;
+}
+
+.nav-mode-group md-button {
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex 0.2s ease;
+}
+
+.nav-mode-group md-button[variant="filled"] {
+  flex: 1.4 1 0;
+}
+
+.nav-mode-group md-button:not([variant="filled"]) span,
+.nav-mode-group md-button[icon-only] span {
+  display: none !important;
+}
+
+.nav-waypoints-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+}
+
+.nav-input-box {
+  position: relative;
+  width: 100%;
+}
+
+.nav-input-box md-text-field {
+  width: 100%;
+  display: block;
+}
+
+.nav-input-box md-text-field md-icon-button[slot="trailing-icon"] {
+  --md-icon-button-size: 36px;
+  --md-icon-button-icon-size: 20px;
+  color: var(--md-sys-color-primary, #6750a4);
+  margin-right: -4px;
+}
+
+.nav-input-box md-text-field md-icon-button[slot="trailing-icon"].hidden {
+  display: none !important;
+}
+
+.nav-autocomplete {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 0;
+  z-index: 50;
+  background: var(--md-sys-color-surface-container-high, var(--bg-card-solid));
+  border: 1px solid var(--md-sys-color-outline-variant, var(--border-subtle));
+  border-top: none;
+  border-radius: 0 0 var(--md-sys-shape-corner-medium, 12px) var(--md-sys-shape-corner-medium, 12px);
+  box-shadow: var(--shadow-xl, 0 10px 25px -5px rgba(0, 0, 0, 0.3));
+  max-height: 15rem;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.nav-summary-card {
+  background: var(--color-blue-subtle, rgba(59, 130, 246, 0.08));
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 0.875rem;
+  padding: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+.nav-summary-bar {
+  width: 4px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background-color: var(--color-blue, #3b82f6);
+}
+
+.nav-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.nav-route-time {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--color-blue, #3b82f6);
+  letter-spacing: -0.025em;
+}
+
+.nav-route-dist {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background-color: var(--bg-card);
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+}
+
+.nav-route-via-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.625rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.nav-route-via {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-steps-list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-steps-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  gap: 0.5rem;
+}
+
+.nav-steps-empty-icon {
+  font-size: 2rem;
+  opacity: 0.4;
+}
+
+/* ==========================================================================
+   Place Details Loading State
+   ========================================================================== */
+
+.sheet-loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1rem;
+  color: var(--text-muted);
+}
+
+.sheet-loading-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2.5px solid var(--border-subtle, rgba(0, 0, 0, 0.1));
+  border-top-color: var(--color-indigo, #6366f1);
+  border-radius: 50%;
+  animation: sheet-spin 0.7s linear infinite;
+}
+
+@keyframes sheet-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sheet-loading-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Public Transit Section & Stops List Styles
+   ========================================================================== */
+
+.sheet-transit-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.sheet-transit-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sheet-transit-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: var(--color-indigo, #6366f1);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.sheet-transit-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.sheet-transit-dest-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.sheet-transit-dest {
+  font-weight: 500;
+}
+
+.sheet-transit-operator-row {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.sheet-transit-actions {
+  margin-bottom: 0.875rem;
+}
+
+.sheet-transit-stops-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+}
+
+.sheet-transit-stops-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sheet-transit-stops-count {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: var(--bg-subtle, rgba(0, 0, 0, 0.06));
+  color: var(--text-muted);
+}
+
+.sheet-transit-stops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.transit-stop-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.4375rem 0.625rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 100ms ease;
+  user-select: none;
+}
+
+.transit-stop-item:hover {
+  background-color: var(--bg-subtle, rgba(0, 0, 0, 0.05));
+}
+
+.transit-stop-item:active {
+  transform: scale(0.98);
+}
+
+.transit-stop-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--bg-subtle, rgba(0, 0, 0, 0.08));
+  color: var(--text-muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.transit-stop-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.transit-stop-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transit-stop-ref {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.transit-stop-action-icon {
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+

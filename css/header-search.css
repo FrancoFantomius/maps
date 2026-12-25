@@ -1,0 +1,295 @@
+/* css/header-search.css - Floating Header Search Pill & Top Stack */
+@import "./account.css";
+
+.hud-top-bar {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  z-index: 1030;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  /* Center the account area on the search bar (56px vs 40px
+     trigger) so their centers line up vertically instead of
+     only their top edges. */
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hud-top-stack {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+  max-width: 24rem; /* 384px */
+  min-width: 0;
+}
+
+#search-bar {
+  pointer-events: auto;
+  width: 100%;
+}
+
+#btn-search-menu,
+#btn-search-submit {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.search-suggestions-container {
+  padding: 6px 12px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.search-suggestions-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.search-suggestions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 2px 4px;
+}
+
+.search-history-clear-all-btn {
+  background: transparent;
+  border: none;
+  font-size: 0.75rem;
+  color: var(--color-indigo);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: none;
+  font-weight: 500;
+  transition: opacity 0.15s ease;
+}
+
+.search-history-clear-all-btn:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.search-pills-chip-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.search-suggestions-divider {
+  height: 1px;
+  background-color: var(--border-subtle);
+  margin: 2px 0;
+}
+
+.search-places-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-place-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  gap: 12px;
+  transition: background-color 150ms ease;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.search-place-item:hover {
+  background-color: var(--bg-hover);
+}
+
+.search-place-icon {
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-place-details {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+.search-place-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-place-address {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-place-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.search-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-history-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  gap: 12px;
+  transition: background-color 150ms ease;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  user-select: none;
+}
+
+.search-history-item:hover {
+  background-color: var(--bg-hover);
+}
+
+.search-history-icon {
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.search-history-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-history-remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+.search-history-remove-btn:hover {
+  opacity: 1;
+  background-color: rgba(0, 0, 0, 0.08);
+  color: var(--color-red);
+}
+
+.search-history-remove-btn md-icon {
+  font-size: 1rem;
+}
+
+.search-suggestions-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
+.header-account-area {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: auto;
+  z-index: 100;
+}
+
+#btn-sync-login {
+  --md-button-border-radius: 9999px;
+  box-shadow: var(--shadow-md);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+#btn-sync-login:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+/* On mobile the Sign In button lives in the saved-places side sheet
+   instead. !important so updateProfileUI()'s inline display can't
+   override this. */
+@media (max-width: 767px) {
+  #btn-sync-login {
+    display: none !important;
+  }
+
+  /* Hide the app drawer on mobile, leaving only the account icon
+     next to the search bar. !important for the same reason:
+     updateProfileUI() sets an inline display when signed in. */
+  #app-drawer {
+    display: none !important;
+  }
+}
+
+.dropdown-footer {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.dropdown-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dropdown-footer a:hover {
+  text-decoration: underline;
+}
+
+
+

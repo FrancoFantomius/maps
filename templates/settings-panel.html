@@ -1,171 +1,189 @@
-<!-- Settings Toggle Button (Bottom-Left area, z-10) -->
-<div class="fixed bottom-4 left-20 z-10 pointer-events-auto bottom-ui-element">
-    <button id="btn-settings-toggle"
-        class="p-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/50 rounded-full shadow-lg hover:shadow-xl text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all duration-300 flex items-center justify-center">
-        <span class="material-icons-outlined text-lg leading-none">keyboard_double_arrow_up</span>
-    </button>
-</div>
+<link rel="stylesheet" href="/css/settings-panel.css">
 
-<!-- Settings Bottom Sheet Panel (z-20, slides up from bottom) -->
-<div id="settings-panel"
-    class="settings-bottom-sheet fixed bottom-0 left-0 right-0 z-20 pointer-events-auto translate-y-full">
-    <div
-        class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/60 dark:border-slate-800/60 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.4)] px-4 py-4 md:px-8">
+<!-- Settings Bottom Sheet (M3 Bottom Sheet with 100% width and sharp corners) -->
+<md-bottom-sheet
+    id="settings-panel"
+    type="modal"
+    divider
+    style="--md-bottom-sheet-max-width: 100%; --md-bottom-sheet-shape: 0px; border-radius: 0;"
+>
+    <!-- Custom Header Title & Subtitle -->
+    <div slot="headline" style="font-family: var(--font-display, inherit); font-weight: 700; font-size: 1.125rem; color: var(--text-primary);" data-i18n="settings.title">
+        Map Settings
+    </div>
+    <div slot="subhead" style="font-size: 0.75rem; color: var(--text-muted);" data-i18n="settings.subtitle">
+        Configure map layers, overlays, and system appearance
+    </div>
 
-        <!-- Close button -->
-        <div class="flex justify-end mb-2">
-            <button id="btn-settings-close"
-                class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all duration-200 flex items-center gap-1">
-                <span class="material-icons-outlined text-base leading-none">keyboard_double_arrow_down</span>
-                <span class="text-[10px] font-semibold" data-i18n="nav.close">Close</span>
-            </button>
+    <!-- Close Button -->
+    <md-icon-button slot="close-button" id="btn-settings-close" icon="close" aria-label="Close" data-i18n-title="nav.close"></md-icon-button>
+
+    <!-- Settings Content Grid (Only core map settings: Map Type and Theme) -->
+    <div class="settings-grid">
+        <!-- Column 1: Map Type & Features (5 Squares) -->
+        <div class="settings-col">
+            <span class="settings-section-title">Map Type</span>
+            <div class="map-type-row" role="group" aria-label="Map Type and Overlays">
+                <!-- Map (Default) -->
+                <button type="button" class="map-type-item is-selected" id="btn-map-type-street" data-map-type="street" aria-label="Map" aria-pressed="true">
+                    <div class="map-type-preview-box">
+                        <img id="preview-map-street" class="map-type-img" src="https://a.tile.openstreetmap.org/13/4366/2933.png" alt="Map" loading="lazy">
+                    </div>
+                    <span class="map-type-name">Map</span>
+                </button>
+
+                <!-- Satellite -->
+                <button type="button" class="map-type-item" id="btn-map-type-satellite" data-map-type="satellite" aria-label="Satellite" aria-pressed="false">
+                    <div class="map-type-preview-box">
+                        <img id="preview-map-satellite" class="map-type-img" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/13/2933/4366" alt="Satellite" loading="lazy">
+                    </div>
+                    <span class="map-type-name">Satellite</span>
+                </button>
+
+                <!-- Bike Paths -->
+                <button type="button" class="map-type-item" id="btn-map-type-bike" data-map-overlay="bike" aria-label="Bike Paths" aria-pressed="false">
+                    <div class="map-type-preview-box">
+                        <img id="preview-map-bike-base" class="map-type-img" src="https://a.tile.openstreetmap.org/13/4366/2933.png" alt="" loading="lazy">
+                        <img id="preview-map-bike" class="map-type-img map-type-overlay-img" src="https://tile.waymarkedtrails.org/cycling/13/4366/2933.png" alt="Bike Paths" loading="lazy">
+                    </div>
+                    <span class="map-type-name" data-i18n="settings.bike_paths">Bike Paths</span>
+                </button>
+
+                <!-- Trekking Paths -->
+                <button type="button" class="map-type-item" id="btn-map-type-trekking" data-map-overlay="trekking" aria-label="Trekking Paths" aria-pressed="false">
+                    <div class="map-type-preview-box">
+                        <img id="preview-map-trekking-base" class="map-type-img" src="https://a.tile.openstreetmap.org/13/4366/2933.png" alt="" loading="lazy">
+                        <img id="preview-map-trekking" class="map-type-img map-type-overlay-img" src="https://tile.waymarkedtrails.org/hiking/13/4366/2933.png" alt="Trekking Paths" loading="lazy">
+                    </div>
+                    <span class="map-type-name" data-i18n="settings.trekking_paths">Trekking Paths</span>
+                </button>
+
+                <!-- Transports -->
+                <button type="button" class="map-type-item" id="btn-map-type-transport" data-map-overlay="transport" aria-label="Transports" aria-pressed="false">
+                    <div class="map-type-preview-box">
+                        <img id="preview-map-transport-base" class="map-type-img" src="https://a.tile.openstreetmap.org/13/4366/2933.png" alt="" loading="lazy">
+                        <img id="preview-map-transport" class="map-type-img map-type-overlay-img" src="https://tile.thunderforest.com/transport/13/4366/2933.png" alt="Transports" loading="lazy">
+                    </div>
+                    <span class="map-type-name">Transports</span>
+                </button>
+
+                <!-- Topological -->
+                <button type="button" class="map-type-item" id="btn-map-type-topo" data-map-type="topo" aria-label="Topological" aria-pressed="false">
+                    <div class="map-type-preview-box">
+                        <img id="preview-map-topo" class="map-type-img" src="https://a.tile.opentopomap.org/13/4366/2933.png" alt="Topological" loading="lazy">
+                    </div>
+                    <span class="map-type-name">Topological</span>
+                </button>
+            </div>
         </div>
 
-        <!-- Settings content in horizontal layout -->
-        <div class="flex flex-col md:flex-row gap-4 md:gap-6 max-w-5xl mx-auto">
-
-            <!-- Column 1: Header + Overlays -->
-            <div class="flex-1 min-w-0">
-                <div class="mb-3">
-                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-slate-100" data-i18n="settings.title">Map Settings</h3>
-                    <p class="text-[10px] text-slate-400 dark:text-slate-500" data-i18n="settings.subtitle">Configure map layers, overlays, and system appearance</p>
+        <!-- Column 2: Appearance, Language & Map Display Options -->
+        <div class="settings-col settings-col-options">
+            <div class="settings-subcol">
+                <!-- Theme -->
+                <div class="settings-block">
+                    <div class="settings-block-text">
+                        <span class="settings-item-title" data-i18n="settings.theme">Theme</span>
+                        <span class="settings-item-subtitle" data-i18n="settings.theme_subtitle">Choose a theme for the  application</span>
+                    </div>
+                    <div class="settings-block-action">
+                        <md-button-group connected>
+                            <md-button data-theme-btn="light" variant="outlined" icon="light_mode">
+                                <span class="theme-btn-label" data-i18n="settings.theme_light">Light</span>
+                            </md-button>
+                            <md-button data-theme-btn="system" variant="filled" icon="brightness_auto">
+                                <span class="theme-btn-label" data-i18n="settings.theme_system">System</span>
+                            </md-button>
+                            <md-button data-theme-btn="dark" variant="outlined" icon="dark_mode">
+                                <span class="theme-btn-label" data-i18n="settings.theme_dark">Dark</span>
+                            </md-button>
+                        </md-button-group>
+                    </div>
                 </div>
-                <div class="space-y-2 pt-1">
-                    <span
-                        class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" data-i18n="settings.show_details">Show Details</span>
-                    <div class="space-y-2.5">
-                        <label class="flex items-center justify-between cursor-pointer group">
-                            <span
-                                class="text-xs text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-slate-100 font-medium" data-i18n="settings.street_names">Street Names</span>
-                            <div class="relative w-8 h-4">
-                                <input type="checkbox" id="toggle-overlay-labels" class="sr-only peer">
-                                <div
-                                    class="w-8 h-4 bg-slate-200 dark:bg-slate-850 rounded-full peer peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4">
-                                </div>
-                            </div>
-                        </label>
-                        <label class="flex items-center justify-between cursor-pointer group">
-                            <span
-                                class="text-xs text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-slate-100 font-medium" data-i18n="settings.bike_paths">Bike Paths</span>
-                            <div class="relative w-8 h-4">
-                                <input type="checkbox" id="toggle-overlay-bike" class="sr-only peer">
-                                <div
-                                    class="w-8 h-4 bg-slate-200 dark:bg-slate-850 rounded-full peer peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4">
-                                </div>
-                            </div>
-                        </label>
-                        <label class="flex items-center justify-between cursor-pointer group">
-                            <span
-                                class="text-xs text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-slate-100 font-medium" data-i18n="settings.buildings">Buildings</span>
-                            <div class="relative w-8 h-4">
-                                <input type="checkbox" id="toggle-overlay-perspective" class="sr-only peer">
-                                <div
-                                    class="w-8 h-4 bg-slate-200 dark:bg-slate-850 rounded-full peer peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4">
-                                </div>
-                            </div>
-                        </label>
+
+                <!-- Language -->
+                <div class="settings-block">
+                    <div class="settings-block-text">
+                        <span class="settings-item-title" data-i18n="settings.language">Language</span>
+                        <span class="settings-item-subtitle" data-i18n="settings.language_subtitle">Application language</span>
+                    </div>
+                    <div class="settings-block-action">
+                        <md-button id="btn-language-picker" variant="outlined" icon="translate">
+                            <span id="current-language-label">Automatic: English</span>
+                        </md-button>
                     </div>
                 </div>
             </div>
 
-            <!-- Column 2: Home Location + Rotation -->
-            <div class="flex-1 min-w-0 md:border-l md:border-slate-100 md:dark:border-slate-800 md:pl-6">
-                <div class="space-y-2">
-                    <span
-                        class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" data-i18n="settings.home_location">Home Location</span>
-                    <div id="home-address-card" class="hidden p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-900/40 flex flex-col gap-1.5 shadow-sm">
-                        <div class="flex items-start justify-between gap-1.5">
-                            <div class="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-bold text-xs">
-                                <span class="material-icons-outlined text-base">home</span>
-                                <span data-i18n="settings.home_address">Home Address</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button id="btn-fly-home" type="button" title="Fly to Home" data-i18n-title="settings.fly_to_home" class="p-1 rounded text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors">
-                                    <span class="material-icons-outlined text-sm">my_location</span>
-                                </button>
-                                <button id="btn-clear-home" type="button" title="Clear Home Address" data-i18n-title="settings.clear_home" class="p-1 rounded text-red-500 hover:bg-red-100 dark:hover:bg-red-950/50 transition-colors">
-                                    <span class="material-icons-outlined text-sm">delete_outline</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div id="home-address-text" class="text-[11px] font-medium text-slate-700 dark:text-slate-200 leading-snug line-clamp-2">
-                        </div>
+            <div class="settings-subcol">
+                <!-- Show Names -->
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <span class="settings-item-title" data-i18n="settings.show_names">Show Names</span>
+                        <span class="settings-item-subtitle" data-i18n="settings.show_names_subtitle">Display the streets names when on Satellite view</span>
                     </div>
-
-                    <!-- Address Search Input & Autocomplete -->
-                    <div class="relative">
-                        <div class="relative flex items-center">
-                            <input type="text" id="home-address-input" placeholder="Search home address..." data-i18n-placeholder="settings.search_home_placeholder"
-                                autocomplete="off"
-                                class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 pr-7">
-                            <button type="button" id="btn-save-home-input" title="Save address"
-                                class="absolute right-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 p-1 flex items-center justify-center">
-                                <span class="material-icons-outlined text-base">check</span>
-                            </button>
-                        </div>
-                        <div id="home-address-autocomplete"
-                            class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl max-h-40 overflow-y-auto custom-scrollbar">
-                        </div>
+                    <div class="settings-row-action">
+                        <md-switch id="toggle-overlay-labels" selected></md-switch>
                     </div>
                 </div>
-                <div class="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3 mt-3">
-                    <span
-                        class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" data-i18n="settings.map_rotation">Map Rotation</span>
-                    <div class="flex items-center justify-between gap-2">
-                        <button id="btn-rotate-ccw" title="Rotate Counter-Clockwise" data-i18n-title="settings.rotate_ccw" data-i18n="settings.rotate_ccw"
-                            class="flex-1 py-1.5 px-2 rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-850 font-semibold text-[11px] transition-colors border border-slate-200/50 dark:border-slate-800/30">
-                            Rotate CCW
-                        </button>
-                        <button id="btn-rotate-cw" title="Rotate Clockwise" data-i18n-title="settings.rotate_cw" data-i18n="settings.rotate_cw"
-                            class="flex-1 py-1.5 px-2 rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-850 font-semibold text-[11px] transition-colors border border-slate-200/50 dark:border-slate-800/30">
-                            Rotate CW
-                        </button>
+
+                <!-- 3D Buildings -->
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <span class="settings-item-title" data-i18n="settings.buildings_3d">3D Buildings</span>
+                        <span class="settings-item-subtitle" data-i18n="settings.buildings_3d_subtitle">Show 3D buildings when in Map view</span>
+                    </div>
+                    <div class="settings-row-action">
+                        <md-switch id="toggle-overlay-perspective" selected></md-switch>
+                    </div>
+                </div>
+
+                <!-- URL Location -->
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <span class="settings-item-title" data-i18n="settings.url_location">URL Location</span>
+                        <span class="settings-item-subtitle" data-i18n="settings.url_location_subtitle">Include coordinates in URL and open links at specified location</span>
+                    </div>
+                    <div class="settings-row-action">
+                        <md-switch id="toggle-url-location" selected></md-switch>
+                    </div>
+                </div>
+
+                <!-- Imperial Units -->
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <span class="settings-item-title" data-i18n="settings.imperial_units">Imperial Units</span>
+                        <span class="settings-item-subtitle" data-i18n="settings.imperial_units_subtitle">Display distance and area in miles, feet, and sq ft / acres</span>
+                    </div>
+                    <div class="settings-row-action">
+                        <md-switch id="toggle-imperial-units"></md-switch>
                     </div>
                 </div>
             </div>
-
-            <!-- Column 3: Language + Sliders + Theme -->
-            <div class="flex-1 min-w-0 md:border-l md:border-slate-100 md:dark:border-slate-800 md:pl-6">
-                <div class="space-y-2 mb-3">
-                    <span
-                        class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" data-i18n="settings.language">Language</span>
-                    <select id="setting-language"
-                        class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500/50">
-                        <option value="system" data-i18n="settings.language_system">System (Auto)</option>
-                    </select>
-                </div>
-
-                <div class="flex flex-col gap-1 border-t border-slate-100 dark:border-slate-800 pt-2">
-                    <div class="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-                        <span data-i18n="settings.bearing_angle">Bearing Angle</span>
-                        <span id="bearing-value">0°</span>
-                    </div>
-                    <input type="range" id="bearing-slider" min="-180" max="180" value="0"
-                        class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-600 dark:accent-indigo-400">
-                </div>
-                <div class="flex flex-col gap-1 mt-3">
-                    <div class="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-                        <span data-i18n="settings.tilt_pitch">Tilt / Pitch</span>
-                        <span id="pitch-value">0°</span>
-                    </div>
-                    <input type="range" id="pitch-slider" min="0" max="60" value="0"
-                        class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-600 dark:accent-indigo-400">
-                </div>
-                <div class="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3 mt-3">
-                    <span
-                        class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" data-i18n="settings.appearance_theme">Appearance Theme</span>
-                    <div
-                        class="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-250/50 dark:border-slate-800/30 text-center text-xs">
-                        <button data-theme-btn="light"
-                            class="py-1 rounded-lg font-semibold transition-all" data-i18n="settings.theme_light">Light</button>
-                        <button data-theme-btn="system"
-                            class="py-1 rounded-lg font-semibold transition-all" data-i18n="settings.theme_system">System</button>
-                        <button data-theme-btn="dark"
-                            class="py-1 rounded-lg font-semibold transition-all" data-i18n="settings.theme_dark">Dark</button>
-                    </div>
-                </div>
-            </div>
-
         </div>
     </div>
-</div>
+
+    <!-- Language Selection Modal Dialog -->
+    <md-dialog id="language-dialog" headline="Language" icon="translate">
+        <div class="language-dialog-body">
+            <md-radio-group id="language-radio-group" name="language_selection" value="system">
+                <md-radio value="system">Auto</md-radio>
+                <md-radio value="en">English</md-radio>
+                <md-radio value="it">Italiano</md-radio>
+                <md-radio value="es">Español</md-radio>
+                <md-radio value="fr">Français</md-radio>
+                <md-radio value="de">Deutsch</md-radio>
+                <md-radio value="zh">中文 (Chinese)</md-radio>
+                <md-radio value="ja">日本語 (Japanese)</md-radio>
+                <md-radio value="ar">العربية (Arabic)</md-radio>
+                <md-radio value="ru">Русский (Russian)</md-radio>
+                <md-radio value="pt">Português (Portuguese)</md-radio>
+                <md-radio value="hi">हिन्दी (Hindi)</md-radio>
+            </md-radio-group>
+        </div>
+        <div slot="actions">
+            <md-button variant="text" id="btn-language-cancel">Cancel</md-button>
+            <md-button variant="filled" id="btn-language-confirm">Confirm</md-button>
+        </div>
+    </md-dialog>
+</md-bottom-sheet>

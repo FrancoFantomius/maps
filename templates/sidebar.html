@@ -1,0 +1,409 @@
+<link rel="stylesheet" href="/css/sidebar.css">
+
+<!-- Full-Height Material Design 3 Side-Sheet for Saved Places / Bookmarks -->
+<md-side-sheet
+    id="saved-places-sheet"
+    side="start"
+    type="standard"
+    hide-close-button
+>
+    <!-- Spacer for the floating search bar at the top -->
+    <div slot="header" class="sheet-top-spacer sheet-mobile-header">
+        <md-icon-button class="sheet-back-btn" icon="arrow_back" aria-label="Back" title="Back"></md-icon-button>
+    </div>
+
+    <div class="saved-places-header">
+        <div class="saved-places-header-text">
+            <div class="saved-places-title-row">
+                <h2 class="saved-places-title" data-i18n="markers.title">Saved Places</h2>
+                <span id="place-count-badge" class="saved-places-badge">0</span>
+            </div>
+        </div>
+    </div>
+
+    <md-divider style="margin: 0.5rem 0 0.75rem 0;"></md-divider>
+
+    <!-- Saved Markers Dynamic List & Expand Action -->
+    <div class="saved-places-body custom-scrollbar">
+        <md-list id="saved-markers-list" class="saved-markers-list"></md-list>
+
+        <!-- Expand Button Container -->
+        <div id="saved-places-expand-container" class="saved-places-expand-container hidden">
+            <md-button id="btn-expand-saved-places" variant="tonal" icon="expand_more" style="width: 100%;">
+                <span>Expand</span>
+            </md-button>
+        </div>
+
+        <!-- Mobile-only Sign In prompt: the header Sign In button is
+             hidden on mobile, so this is the mobile entry point. -->
+        <div class="saved-places-signin" id="saved-places-signin">
+            <p class="saved-places-signin-text">Sign in to sync your saved places</p>
+            <md-button id="btn-sync-login-mobile" variant="filled" style="width: 100%;">
+                <span>Sign In</span>
+            </md-button>
+        </div>
+
+        <!-- Saved Paths Section -->
+        <md-divider style="margin: 1.25rem 0 0.75rem 0;"></md-divider>
+
+        <div class="saved-paths-header">
+            <div class="saved-paths-header-text">
+                <div class="saved-paths-title-row">
+                    <h2 class="saved-paths-title">Saved Paths</h2>
+                    <span id="path-count-badge" class="saved-places-badge">0</span>
+                </div>
+            </div>
+            <div class="saved-paths-actions">
+                <md-button id="btn-import-gpx" variant="tonal" icon="upload">
+                    <span>Import GPX</span>
+                </md-button>
+                <input type="file" id="gpx-file-input" accept=".gpx,application/gpx+xml" style="display: none;">
+            </div>
+        </div>
+
+        <md-list id="saved-paths-list" class="saved-paths-list"></md-list>
+
+        <!-- Expand Paths Button Container -->
+        <div id="saved-paths-expand-container" class="saved-places-expand-container hidden">
+            <md-button id="btn-expand-saved-paths" variant="tonal" icon="expand_more" style="width: 100%;">
+                <span>Expand</span>
+            </md-button>
+        </div>
+    </div>
+</md-side-sheet>
+
+<!-- Full-Height Material Design 3 Side-Sheet for Place Details (Dropped Pins / POI / Search Details) -->
+<md-side-sheet
+    id="place-details-sheet"
+    side="start"
+    type="standard"
+    hide-close-button
+>
+    <!-- Spacer for the floating search bar at the top -->
+    <div slot="header" class="sheet-top-spacer sheet-mobile-header">
+        <md-icon-button class="sheet-back-btn" icon="arrow_back" aria-label="Back" title="Back"></md-icon-button>
+    </div>
+
+    <!-- Place Cover Image Container -->
+    <div id="sheet-image-container" class="sheet-image-container hidden">
+        <img id="sheet-image" class="sheet-image" src="" alt="Place Image">
+        <div class="sheet-image-gradient"></div>
+    </div>
+
+    <!-- Loading State Indicator -->
+    <div id="sheet-loading-section" class="sheet-section sheet-loading-container hidden">
+        <div class="sheet-loading-spinner"></div>
+        <span class="sheet-loading-text">Loading details...</span>
+    </div>
+
+    <!-- Quick Actions Row -->
+    <div class="sheet-actions-row">
+        <md-button id="sheet-btn-directions" variant="filled" icon="directions">
+            <span data-i18n="routing.directions">Directions</span>
+        </md-button>
+        <md-button id="sheet-btn-save" variant="tonal" icon="bookmark_add">
+            <span data-i18n="markers.save_place">Save Place</span>
+        </md-button>
+        <md-button id="sheet-btn-delete" variant="outlined" icon="delete" class="hidden">
+            <span data-i18n="markers.delete_marker">Delete</span>
+        </md-button>
+    </div>
+
+    <!-- Coordinate & Category Chips -->
+    <div class="sheet-section sheet-coords-section">
+        <md-chip id="sheet-coords-chip" variant="assist" icon="pin_drop" label=""></md-chip>
+        <md-chip id="sheet-category-chip" variant="assist" icon="bookmark" label="" class="hidden"></md-chip>
+    </div>
+
+    <!-- Address Row -->
+    <div id="sheet-address-section" class="sheet-section sheet-info-card hidden">
+        <md-icon name="location_on" class="sheet-info-icon"></md-icon>
+        <span id="sheet-address-text" class="sheet-info-text"></span>
+    </div>
+
+    <!-- Street Highlight Row -->
+    <div id="sheet-street-section" class="sheet-section sheet-info-card hidden">
+        <md-icon name="directions_bike" class="sheet-info-icon"></md-icon>
+        <span id="sheet-street-text" class="sheet-info-text"></span>
+    </div>
+
+    <!-- Saved Notes Section -->
+    <div id="sheet-notes-section" class="sheet-section sheet-info-card hidden">
+        <md-icon name="description" class="sheet-info-icon"></md-icon>
+        <span id="sheet-notes-text" class="sheet-info-text"></span>
+    </div>
+
+    <!-- Public Transit Route & Stops Section -->
+    <div id="sheet-transit-section" class="sheet-section sheet-shop-card hidden">
+        <div class="sheet-transit-header">
+            <div class="sheet-transit-badge-row">
+                <md-icon id="sheet-transit-mode-icon" name="directions_bus"></md-icon>
+                <span id="sheet-transit-ref-badge" class="sheet-transit-badge"></span>
+                <span id="sheet-transit-name" class="sheet-transit-title"></span>
+            </div>
+            <div id="sheet-transit-dest-row" class="sheet-transit-dest-row hidden">
+                <md-icon name="east" style="font-size: 16px; color: var(--text-muted);"></md-icon>
+                <span id="sheet-transit-dest" class="sheet-transit-dest"></span>
+            </div>
+            <div id="sheet-transit-operator-row" class="sheet-transit-operator-row hidden">
+                <span id="sheet-transit-operator" class="sheet-transit-operator"></span>
+            </div>
+        </div>
+
+        <div class="sheet-transit-actions">
+            <md-button id="sheet-btn-transit-overview" variant="tonal" icon="route" style="width: 100%;">
+                <span>View Full Line Overview</span>
+            </md-button>
+        </div>
+
+        <div class="sheet-transit-stops-header">
+            <span class="sheet-transit-stops-title">Stops Along Line</span>
+            <span id="sheet-transit-stops-count" class="sheet-transit-stops-count">0 stops</span>
+        </div>
+
+        <div id="sheet-transit-stops-container" class="sheet-transit-stops-list custom-scrollbar">
+            <!-- Dynamic list of stops -->
+        </div>
+    </div>
+
+    <!-- Shop / POI Details Section -->
+    <div id="sheet-shop-section" class="sheet-section sheet-shop-card hidden">
+        <div class="sheet-shop-title">
+            <md-icon name="storefront"></md-icon>
+            <span>Place Information</span>
+        </div>
+        <div id="sheet-shop-type" class="sheet-shop-row hidden">
+            <span class="sheet-shop-label">Type:</span>
+            <span id="sheet-shop-type-val" class="sheet-shop-val"></span>
+        </div>
+        <div id="sheet-shop-brand" class="sheet-shop-row hidden">
+            <span class="sheet-shop-label">Brand:</span>
+            <span id="sheet-shop-brand-val" class="sheet-shop-val"></span>
+        </div>
+        <div id="sheet-shop-hours" class="sheet-shop-row hidden">
+            <md-icon name="schedule" class="sheet-shop-icon"></md-icon>
+            <span id="sheet-shop-hours-val" class="sheet-shop-val"></span>
+        </div>
+        <div id="sheet-shop-cuisine" class="sheet-shop-row hidden">
+            <md-icon name="restaurant" class="sheet-shop-icon"></md-icon>
+            <span id="sheet-shop-cuisine-val" class="sheet-shop-val"></span>
+        </div>
+        <div id="sheet-shop-phone" class="sheet-shop-row hidden">
+            <md-icon name="call" class="sheet-shop-icon"></md-icon>
+            <a id="sheet-shop-phone-link" href="" class="sheet-shop-link"></a>
+        </div>
+        <div id="sheet-shop-web" class="sheet-shop-row hidden">
+            <md-icon name="public" class="sheet-shop-icon"></md-icon>
+            <a id="sheet-shop-web-link" href="" target="_blank" rel="noopener noreferrer" class="sheet-shop-link"></a>
+        </div>
+    </div>
+
+    <!-- Wikipedia Summary Section -->
+    <div id="sheet-wiki-section" class="sheet-section sheet-wiki-card hidden">
+        <div class="sheet-wiki-header">
+            <md-icon name="menu_book"></md-icon>
+            <span>About</span>
+        </div>
+        <p id="sheet-wiki-text" class="sheet-wiki-text"></p>
+        <a id="sheet-wiki-link" href="" target="_blank" rel="noopener noreferrer" class="sheet-wiki-more hidden">
+            <span>Read on Wikipedia</span>
+            <md-icon name="open_in_new"></md-icon>
+        </a>
+    </div>
+
+    <!-- Attribution / Credits Footer -->
+    <div class="sheet-credits">
+        <span>Data from </span>
+        <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+        <span id="sheet-wiki-credit-dot" class="hidden"> · </span>
+        <a id="sheet-wiki-credit-link" href="" target="_blank" rel="noopener noreferrer" class="hidden">Wikipedia</a>
+    </div>
+</md-side-sheet>
+
+<!-- Full-Height Material Design 3 Side-Sheet for Distance Measurement (swapped to a drag-resizable md-bottom-sheet on mobile by syncResponsiveSheet) -->
+<md-side-sheet
+    id="measure-sheet"
+    side="start"
+    type="standard"
+    hide-close-button
+>
+    <!-- Spacer for the floating search bar at the top -->
+    <div slot="header" class="sheet-top-spacer sheet-mobile-header">
+        <md-icon-button class="sheet-back-btn" icon="arrow_back" aria-label="Back" title="Back"></md-icon-button>
+    </div>
+
+    <div class="measure-sheet-header">
+        <div class="measure-sheet-header-text">
+            <h2 class="measure-title" data-i18n="measurement.title">Measure Distance</h2>
+            <p id="measure-desc" class="measure-subtitle" data-i18n="measurement.click_to_start">Click sequential points on the map to calculate distance.</p>
+        </div>
+    </div>
+
+    <!-- Mode Selector: Distance (geodesic straight) vs Path (routed road/path) vs Area (polygon area) -->
+    <div class="measure-mode-wrapper">
+        <md-button-group connected full-width class="measure-mode-group">
+            <md-button id="measure-mode-distance" variant="filled" icon="polyline" aria-label="Straight-line distance">
+                <span>Distance</span>
+            </md-button>
+            <md-button id="measure-mode-path" variant="outlined" icon="conversion_path" aria-label="Path route distance">
+                <span>Path</span>
+            </md-button>
+            <md-button id="measure-mode-area" variant="outlined" icon="square_foot" aria-label="Enclosed area measurement">
+                <span>Area</span>
+            </md-button>
+        </md-button-group>
+    </div>
+
+    <!-- Distance Output Top Summary (Not in a card) -->
+    <div class="measure-summary-section">
+        <span class="measure-summary-label" data-i18n="measurement.total_distance">Total Distance</span>
+        <div id="measure-total-value" class="measure-total-value">0.00 km</div>
+        
+        <div class="measure-travel-time-container">
+            <span class="measure-travel-time-label">Travel Time</span>
+            <div id="measure-estimates" class="measure-travel-time-row">
+                <span class="measure-time-item"><span class="measure-time-mode">Walk:</span> <span id="measure-time-walk">—</span></span>
+                <span class="measure-time-separator">·</span>
+                <span class="measure-time-item"><span class="measure-time-mode">Bike:</span> <span id="measure-time-bike">—</span></span>
+                <span class="measure-time-separator">·</span>
+                <span class="measure-time-item"><span class="measure-time-mode">Car:</span> <span id="measure-time-car">—</span></span>
+            </div>
+        </div>
+        <div id="measure-output" class="hidden">Total Distance: 0.00 km</div>
+    </div>
+
+    <md-divider style="margin: 0.75rem 0 0.5rem 0;"></md-divider>
+
+    <!-- Breakdown of Distance Between Points -->
+    <div class="measure-breakdown-section">
+        <div class="measure-breakdown-header">
+            <span class="measure-breakdown-title">Points & Segments</span>
+            <md-button variant="text" id="btn-clear-measure" class="measure-clear-btn hidden">
+                <span>Clear</span>
+            </md-button>
+        </div>
+        <div id="measure-points-list" class="measure-points-list">
+            <div class="measure-empty-state">
+                <md-icon name="straighten" class="measure-empty-icon"></md-icon>
+                <p class="measure-empty-text">Click on the map to add measurement points</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Actions to Save Current Path to Saved Paths or Export as GPX -->
+    <div class="measure-footer-actions">
+        <md-button id="btn-save-path" variant="filled" icon="bookmark_add" disabled>
+            <span>Save Path</span>
+        </md-button>
+        <md-button id="btn-save-gpx" variant="tonal" icon="download" disabled>
+            <span>Export as GPX</span>
+        </md-button>
+    </div>
+</md-side-sheet>
+
+<!-- Full-Height Material Design 3 Side-Sheet for Navigation & Directions -->
+<md-side-sheet
+    id="nav-sheet"
+    side="start"
+    type="standard"
+    hide-close-button
+>
+    <!-- Spacer for the floating search bar at the top -->
+    <div slot="header" class="sheet-top-spacer sheet-mobile-header">
+        <md-icon-button class="sheet-back-btn" icon="arrow_back" aria-label="Back" title="Back"></md-icon-button>
+    </div>
+
+    <!-- Mode Selector Button Group: Driving / Cycling / Walking / Public Transport -->
+    <div class="nav-mode-wrapper">
+        <md-button-group connected full-width class="nav-mode-group">
+            <md-button id="nav-mode-driving" data-nav-mode="driving" variant="filled" icon="directions_car" aria-label="Driving">
+                <span>Drive</span>
+            </md-button>
+            <md-button id="nav-mode-cycling" data-nav-mode="cycling" variant="outlined" icon="directions_bike" icon-only aria-label="Cycling">
+                <span>Bike</span>
+            </md-button>
+            <md-button id="nav-mode-foot" data-nav-mode="foot" variant="outlined" icon="directions_walk" icon-only aria-label="Walking">
+                <span>Walk</span>
+            </md-button>
+            <md-button id="nav-mode-transit" data-nav-mode="transit" variant="outlined" icon="directions_transit" icon-only aria-label="Public Transport">
+                <span>Transit</span>
+            </md-button>
+        </md-button-group>
+    </div>
+
+    <!-- Waypoint Inputs -->
+    <div class="nav-waypoints-wrapper">
+        <div class="nav-input-box">
+            <md-text-field
+                id="nav-origin-input"
+                variant="outlined"
+                label="Start location"
+                data-i18n-label="routing.origin"
+            >
+                <md-icon-button
+                    slot="trailing-icon"
+                    id="nav-origin-my-location"
+                    icon="my_location"
+                    variant="standard"
+                    aria-label="Use current location"
+                ></md-icon-button>
+                <md-icon-button
+                    slot="trailing-icon"
+                    id="nav-origin-clear"
+                    icon="close"
+                    variant="standard"
+                    aria-label="Clear"
+                    class="hidden"
+                ></md-icon-button>
+            </md-text-field>
+            <div id="nav-origin-autocomplete" class="nav-autocomplete custom-scrollbar hidden"></div>
+        </div>
+        <div class="nav-input-box">
+            <md-text-field
+                id="nav-dest-input"
+                variant="outlined"
+                label="Destination"
+                data-i18n-label="routing.destination"
+            >
+                <md-icon-button
+                    slot="trailing-icon"
+                    id="nav-dest-my-location"
+                    icon="my_location"
+                    variant="standard"
+                    aria-label="Use current location"
+                ></md-icon-button>
+                <md-icon-button
+                    slot="trailing-icon"
+                    id="nav-dest-clear"
+                    icon="close"
+                    variant="standard"
+                    aria-label="Clear"
+                    class="hidden"
+                ></md-icon-button>
+            </md-text-field>
+            <div id="nav-dest-autocomplete" class="nav-autocomplete custom-scrollbar hidden"></div>
+        </div>
+    </div>
+
+    <!-- Route summary card -->
+    <div id="nav-route-summary" class="nav-summary-card hidden">
+        <div class="nav-summary-bar"></div>
+        <div class="nav-summary-row">
+            <span id="nav-route-time" class="nav-route-time">--</span>
+            <span id="nav-route-dist" class="nav-route-dist">--</span>
+        </div>
+        <div class="nav-route-via-row">
+            <span id="nav-route-via" class="nav-route-via">Fastest route</span>
+        </div>
+    </div>
+
+    <md-divider style="margin: 0.5rem 0;"></md-divider>
+
+    <!-- Turn-by-turn directions list -->
+    <div id="nav-steps-list" class="nav-steps-list custom-scrollbar">
+        <div class="nav-steps-empty">
+            <md-icon name="alt_route" class="nav-steps-empty-icon"></md-icon>
+            <span>Set origin and destination to see route directions</span>
+        </div>
+    </div>
+</md-side-sheet>

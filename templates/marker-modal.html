@@ -1,49 +1,74 @@
-<!-- Modal 1: Place Marker Creation/Editing Form (z-[1000]) -->
-<div id="marker-modal"
-    class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[1000] hidden flex items-center justify-center p-4">
-    <div
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl transform scale-95 transition-all">
-        <h3 class="font-display text-base font-bold text-slate-900 dark:text-slate-100 mb-4" id="modal-title" data-i18n="markers.add_marker">Save
-            Location</h3>
-        <form id="marker-form" class="space-y-4">
-            <input type="hidden" id="modal-lat">
-            <input type="hidden" id="modal-lng">
-            <input type="hidden" id="modal-id">
+<link rel="stylesheet" href="/css/marker-modal.css">
+<!-- Place Marker Creation/Editing M3 Dialog -->
+<md-dialog id="marker-modal" headline="Save Location" icon="bookmark" class="hidden">
+    <span id="modal-title" slot="headline" data-i18n="markers.add_marker">Save Location</span>
 
-            <div>
-                <label
-                    class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5" data-i18n="markers.name">Place
-                    Name</label>
-                <input type="text" id="modal-name" required placeholder="Scenic overview, local cafe..."
-                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-250 dark:border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition-all">
-            </div>
-            <div>
-                <label
-                    class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5" data-i18n="markers.category">Category
-                    Type</label>
-                <select id="modal-category"
-                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-250 dark:border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition-all">
-                    <option value="poi">🎯 Point of Interest</option>
-                    <option value="home">🏠 Home</option>
-                    <option value="food">🍕 Food & Drink</option>
-                    <option value="lodging">🏨 Lodging</option>
-                    <option value="nature">🌿 Nature / Scenic</option>
-                </select>
-            </div>
-            <div>
-                <label
-                    class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5" data-i18n="markers.description">Description
-                    & Notes</label>
-                <textarea id="modal-desc" rows="3" placeholder="Add specific notes, descriptions..."
-                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-250 dark:border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition-all resize-none"></textarea>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" id="btn-close-marker-modal" data-i18n="markers.cancel"
-                    class="px-4 py-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold transition-colors">Cancel</button>
-                <button type="submit" data-i18n="markers.save"
-                    class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md transition-colors">Save
-                    Marker</button>
-            </div>
-        </form>
+    <form id="marker-form" class="marker-dialog-form">
+        <input type="hidden" id="modal-lat">
+        <input type="hidden" id="modal-lng">
+        <input type="hidden" id="modal-id">
+
+        <md-text-field
+            id="modal-name"
+            label="Place Name"
+            variant="outlined"
+            required
+            data-i18n-label="markers.name"
+            placeholder="Scenic overview, local cafe..."
+        ></md-text-field>
+
+        <div class="marker-category-group">
+            <label class="marker-category-label" data-i18n="markers.category">Category Type</label>
+            <md-radio-group id="modal-category" name="marker_category" value="poi" class="marker-category-radios">
+                <md-radio value="poi">🎯 Point of Interest</md-radio>
+                <md-radio value="home">🏠 Home</md-radio>
+                <md-radio value="food">🍕 Food & Drink</md-radio>
+                <md-radio value="lodging">🏨 Lodging</md-radio>
+                <md-radio value="nature">🌿 Nature / Scenic</md-radio>
+            </md-radio-group>
+        </div>
+
+        <md-text-field
+            id="modal-desc"
+            label="Description & Notes"
+            variant="outlined"
+            data-i18n-label="markers.description"
+            placeholder="Add specific notes, descriptions..."
+        ></md-text-field>
+    </form>
+
+    <div slot="actions" class="marker-modal-actions">
+        <md-button type="button" id="btn-close-marker-modal" variant="text">
+            <span data-i18n="markers.cancel">Cancel</span>
+        </md-button>
+        <md-button type="submit" id="btn-save-marker-modal" variant="filled" form="marker-form">
+            <span data-i18n="markers.save">Save Marker</span>
+        </md-button>
     </div>
-</div>
+</md-dialog>
+
+<!-- Path Creation/Save M3 Dialog -->
+<md-dialog id="path-modal" headline="Save Path" icon="route" class="hidden">
+    <span id="path-modal-title" slot="headline">Save Path</span>
+
+    <form id="path-form" class="marker-dialog-form">
+        <md-text-field
+            id="path-modal-name"
+            label="Path Name"
+            variant="outlined"
+            required
+            placeholder="e.g., Morning Run, Bike Trail..."
+        ></md-text-field>
+        <p id="path-modal-info" class="section-help" style="margin-top: 0.5rem; font-size: 0.8125rem; color: var(--text-muted);"></p>
+    </form>
+
+    <div slot="actions" class="marker-modal-actions">
+        <md-button type="button" id="btn-close-path-modal" variant="text">
+            <span>Cancel</span>
+        </md-button>
+        <md-button type="submit" id="btn-save-path-modal" variant="filled" form="path-form">
+            <span id="path-modal-submit-label">Save Path</span>
+        </md-button>
+    </div>
+</md-dialog>
+
