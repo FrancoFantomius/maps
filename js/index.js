@@ -520,7 +520,7 @@ export function initApp() {
     MapService.on('click', onMapClick);
     setupSettingsUI(MapService);
     setupMapControlsUI(MapService);
-    setupHUDUI(HUDController, SearchController, MarkerController);
+    setupHUDUI(HUDController, SearchController, MarkerController, MeasurementController, RoutingController);
     setupMarkerModalUI(MarkerController);
     setupHomeAddressUI(MapService, MarkerController);
     setupPathsUI(PathsController);

@@ -548,6 +548,16 @@ export function renderSuggestions(filterQuery = '') {
 
 export function setupSearchUI(SearchController, HUDController, MarkerController, ApiService) {
     const searchBar = document.getElementById('search-bar');
+
+    // Always show the full search bar, never collapse it to a lone
+    // search icon on mobile. These must be set as JS properties:
+    // as Lit boolean attributes, `responsive="false"` /
+    // `collapse-on-mobile="false"` in HTML still read as true
+    // (attribute presence only), which keeps the collapse enabled.
+    if (searchBar) {
+        searchBar.responsive = false;
+        searchBar.collapseOnMobile = false;
+    }
     const searchForm = document.getElementById('search-form');
     const searchInput = document.getElementById('search-input');
     const btnClearSearch = document.getElementById('btn-clear-search');

@@ -448,6 +448,15 @@ describe('SearchController', () => {
       expect(searchDispatched).toBe(true);
     });
 
+    it('disables mobile collapse so the full bar (not just the search icon) is shown', () => {
+      const searchBar = document.getElementById('search-bar');
+
+      setupSearchUI(SearchController, HUDController, MarkerController, {});
+
+      expect(searchBar.responsive).toBe(false);
+      expect(searchBar.collapseOnMobile).toBe(false);
+    });
+
     it('activates search-bar and opens suggestions on click', () => {
       const searchBar = document.getElementById('search-bar');
       searchBar.show = vi.fn();

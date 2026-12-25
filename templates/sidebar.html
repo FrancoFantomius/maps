@@ -8,7 +8,9 @@
     hide-close-button
 >
     <!-- Spacer for the floating search bar at the top -->
-    <div slot="header" class="sheet-top-spacer"></div>
+    <div slot="header" class="sheet-top-spacer sheet-mobile-header">
+        <md-icon-button class="sheet-back-btn" icon="arrow_back" aria-label="Back" title="Back"></md-icon-button>
+    </div>
 
     <div class="saved-places-header">
         <div class="saved-places-header-text">
@@ -29,6 +31,15 @@
         <div id="saved-places-expand-container" class="saved-places-expand-container hidden">
             <md-button id="btn-expand-saved-places" variant="tonal" icon="expand_more" style="width: 100%;">
                 <span>Expand</span>
+            </md-button>
+        </div>
+
+        <!-- Mobile-only Sign In prompt: the header Sign In button is
+             hidden on mobile, so this is the mobile entry point. -->
+        <div class="saved-places-signin" id="saved-places-signin">
+            <p class="saved-places-signin-text">Sign in to sync your saved places</p>
+            <md-button id="btn-sync-login-mobile" variant="filled" style="width: 100%;">
+                <span>Sign In</span>
             </md-button>
         </div>
 
@@ -69,7 +80,9 @@
     hide-close-button
 >
     <!-- Spacer for the floating search bar at the top -->
-    <div slot="header" class="sheet-top-spacer"></div>
+    <div slot="header" class="sheet-top-spacer sheet-mobile-header">
+        <md-icon-button class="sheet-back-btn" icon="arrow_back" aria-label="Back" title="Back"></md-icon-button>
+    </div>
 
     <!-- Place Cover Image Container -->
     <div id="sheet-image-container" class="sheet-image-container hidden">
@@ -215,7 +228,9 @@
     hide-close-button
 >
     <!-- Spacer for the floating search bar at the top -->
-    <div slot="header" class="sheet-top-spacer"></div>
+    <div slot="header" class="sheet-top-spacer sheet-mobile-header">
+        <md-icon-button class="sheet-back-btn" icon="arrow_back" aria-label="Back" title="Back"></md-icon-button>
+    </div>
 
     <div class="measure-sheet-header">
         <div class="measure-sheet-header-text">
@@ -294,7 +309,9 @@
     hide-close-button
 >
     <!-- Spacer for the floating search bar at the top -->
-    <div slot="header" class="sheet-top-spacer"></div>
+    <div slot="header" class="sheet-top-spacer sheet-mobile-header">
+        <md-icon-button class="sheet-back-btn" icon="arrow_back" aria-label="Back" title="Back"></md-icon-button>
+    </div>
 
     <!-- Mode Selector Button Group: Driving / Cycling / Walking / Public Transport -->
     <div class="nav-mode-wrapper">

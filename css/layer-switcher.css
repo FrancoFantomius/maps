@@ -205,5 +205,10 @@
   #layer-toggle-btn {
     display: none !important;
   }
+
+  /* Raise the layers button above the map attribution/credits strip. */
+  #layer-switcher {
+    bottom: 3.5rem;
+  }
 }
 

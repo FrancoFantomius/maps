@@ -15,6 +15,7 @@ export const LoginController = {
 
     elements = {
       btnSyncLogin: document.getElementById('btn-sync-login'),
+      btnSyncLoginMobile: document.getElementById('btn-sync-login-mobile'),
       loginModal: document.getElementById('login-modal'),
       btnLoginClose: document.getElementById('btn-login-close'),
       btnLoginCancel: document.getElementById('btn-login-cancel'),
@@ -25,9 +26,13 @@ export const LoginController = {
       syncStatusMsg: document.getElementById('sync-settings-status')
     };
 
-    if (elements.btnSyncLogin) {
-      elements.btnSyncLogin.addEventListener('click', () => this.showLoginModal());
-    }
+    // Header button (desktop) and the saved-places sheet button (mobile)
+    // both open the same login modal.
+    [elements.btnSyncLogin, elements.btnSyncLoginMobile].forEach((btn) => {
+      if (btn) {
+        btn.addEventListener('click', () => this.showLoginModal());
+      }
+    });
 
     if (elements.btnLoginClose) {
       elements.btnLoginClose.addEventListener('click', () => this.hideLoginModal());

@@ -10,7 +10,10 @@
   pointer-events: none;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  /* Center the account area on the search bar (56px vs 40px
+     trigger) so their centers line up vertically instead of
+     only their top edges. */
+  align-items: center;
   gap: 0.75rem;
 }
 
@@ -255,6 +258,22 @@
 
 #btn-sync-login:hover {
   box-shadow: var(--shadow-lg);
+}
+
+/* On mobile the Sign In button lives in the saved-places side sheet
+   instead. !important so updateProfileUI()'s inline display can't
+   override this. */
+@media (max-width: 767px) {
+  #btn-sync-login {
+    display: none !important;
+  }
+
+  /* Hide the app drawer on mobile, leaving only the account icon
+     next to the search bar. !important for the same reason:
+     updateProfileUI() sets an inline display when signed in. */
+  #app-drawer {
+    display: none !important;
+  }
 }
 
 .dropdown-footer {

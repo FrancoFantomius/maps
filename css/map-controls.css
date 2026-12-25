@@ -157,14 +157,24 @@
 
 /* Mobile responsive adjustments */
 @media (max-width: 767px), (max-height: 767px) {
+  #btn-route,
   #btn-perspective,
   #btn-rotate-left,
   #btn-rotate-right {
     display: none !important;
   }
 
+  /* Hide the wrappers of the hidden buttons too: as empty flex items
+     of #map-controls-stack they would still consume the stack's gap,
+     leaving a double/triple gap between the measure and compass buttons. */
+  #map-controls-stack > .map-control-item:has(> #btn-route),
+  #map-controls-stack > .map-control-item:has(> #btn-perspective) {
+    display: none !important;
+  }
+
+  /* Raise the stack above the map attribution/credits strip. */
   #map-controls-stack {
     right: 1rem !important;
-    bottom: 2rem !important;
+    bottom: 3.5rem !important;
   }
 }

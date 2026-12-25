@@ -7,6 +7,8 @@ import { openSettingsPanel } from '../settings/index.js';
 export function getAccountElements() {
   return {
     btnSyncLogin: document.getElementById('btn-sync-login'),
+    btnSyncLoginMobile: document.getElementById('btn-sync-login-mobile'),
+    savedPlacesSignin: document.getElementById('saved-places-signin'),
     appDrawer: document.getElementById('app-drawer'),
     accountMenu: document.getElementById('account-menu'),
     btnDropdownSettings: document.getElementById('btn-dropdown-settings'),
@@ -33,6 +35,7 @@ export function updateProfileUI(syncSettings) {
 
   if (isSyncActive) {
     if (elements.btnSyncLogin) elements.btnSyncLogin.style.display = 'none';
+    if (elements.savedPlacesSignin) elements.savedPlacesSignin.style.display = 'none';
     if (elements.appDrawer) elements.appDrawer.style.display = 'inline-block';
     if (elements.btnSyncProfile) elements.btnSyncProfile.style.display = 'inline-flex';
 
@@ -112,6 +115,9 @@ export function updateProfileUI(syncSettings) {
     }
   } else {
     if (elements.btnSyncLogin) elements.btnSyncLogin.style.display = 'inline-flex';
+    // Clear the inline display so the mobile-only CSS decides whether
+    // the sheet prompt is shown (hidden on desktop, shown on mobile).
+    if (elements.savedPlacesSignin) elements.savedPlacesSignin.style.display = '';
     if (elements.appDrawer) {
       elements.appDrawer.style.display = 'none';
       elements.appDrawer.open = false;

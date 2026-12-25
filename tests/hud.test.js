@@ -1,6 +1,6 @@
 // tests/hud.test.js
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HUDController } from '../js/hud/index.js';
+import { HUDController, goBackFromSheet, setupHUDUI } from '../js/hud/index.js';
 import { MapService } from '../js/map/index.js';
 import { MarkerController } from '../js/markers/index.js';
 
@@ -113,6 +113,48 @@ describe('HUDController', () => {
 
       HUDController.setState('place-details', { name: 'Test Place' });
       expect(HUDController.previousState).toBe('saved-places');
+    });
+  });
+
+  describe('mobile sheet back buttons', () => {
+    const hud = { currentState: 'saved-places', previousState: 'places', setState: vi.fn() };
+    const measure = { exit: vi.fn() };
+    const routing = { exit: vi.fn() };
+    const controllers = { HUDController: hud, MeasurementController: measure, RoutingController: routing };
+
+    beforeEach(() => { vi.clearAllMocks(); });
+
+    it('returns saved-places to the map', () => {
+      goBackFromSheet('saved-places-sheet', controllers);
+      expect(hud.setState).toHaveBeenCalledWith('places');
+    });
+
+    it('exits measure and route modes instead of just closing the sheet', () => {
+      goBackFromSheet('measure-sheet', controllers);
+      goBackFromSheet('nav-sheet', controllers);
+      expect(measure.exit).toHaveBeenCalledTimes(1);
+      expect(routing.exit).toHaveBeenCalledTimes(1);
+      expect(hud.setState).not.toHaveBeenCalled();
+    });
+
+    it('returns place-details to saved-places when that was the previous view', () => {
+      hud.previousState = 'saved-places';
+      goBackFromSheet('place-details-sheet', controllers);
+      expect(hud.setState).toHaveBeenCalledWith('saved-places');
+    });
+
+    it('returns place-details to the map otherwise', () => {
+      hud.previousState = 'places';
+      goBackFromSheet('place-details-sheet', controllers);
+      expect(hud.setState).toHaveBeenCalledWith('places');
+    });
+
+    it('binds each sheet back button to its own sheet', () => {
+      document.body.innerHTML = `
+        <md-side-sheet id="measure-sheet"><md-icon-button class="sheet-back-btn"></md-icon-button></md-side-sheet>`;
+      setupHUDUI(hud, {}, {}, measure, routing);
+      document.querySelector('.sheet-back-btn').click();
+      expect(measure.exit).toHaveBeenCalledTimes(1);
     });
   });
 

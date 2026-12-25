@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "download:icons": "node scripts/download-m3-icons.js",
-    "optimize": "node scripts/download-m3-icons.js",
+    "icons": "node scripts/download-m3-icons.js",
     "check:i18n": "node scripts/check-translations.js",
     "build": "node scripts/download-m3-icons.js && vite build",
     "preview": "vite preview",

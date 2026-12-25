@@ -27,6 +27,7 @@ describe('AccountController & UI', () => {
   beforeEach(() => {
     document.body.innerHTML = `
       <button id="btn-sync-login"></button>
+      <div id="saved-places-signin"><button id="btn-sync-login-mobile"></button></div>
       <div id="app-drawer" style="display: none;"></div>
       <div id="account-menu" style="display: none;"></div>
       <button id="btn-dropdown-settings"></button>
@@ -72,6 +73,23 @@ describe('AccountController & UI', () => {
 
     LoginController.hideLoginModal();
     expect(document.getElementById('login-modal').classList.contains('hidden')).toBe(true);
+  });
+
+  it('opens login modal when the mobile (saved-places sheet) Sign In button is clicked', () => {
+    LoginController.init();
+    document.getElementById('btn-sync-login-mobile').click();
+    expect(document.getElementById('login-modal').classList.contains('hidden')).toBe(false);
+  });
+
+  it('hides the mobile Sign In prompt when signed in and restores it (via CSS) when logged out', async () => {
+    const signin = document.getElementById('saved-places-signin');
+    signin.style.display = 'flex';
+
+    updateProfileUI({ enabled: true, email: 'user@example.com' });
+    expect(signin.style.display).toBe('none');
+
+    updateProfileUI({ enabled: false });
+    expect(signin.style.display).toBe('');
   });
 
   it('toggles account dropdown display style', () => {
