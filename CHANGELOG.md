@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-25
+
+### Fixed
+- **Production Map / Web Workers**: The Vite build did not emit MapLibre GL JS's `maplibre-gl-worker.mjs` (referenced only by a relative URL string), so every worker 404'd on GitHub Pages and the map never rendered there, while `vite dev` worked. The build now copies the worker into `dist/assets/` alongside the entry chunk.
+- **Transit PMTiles 404**: The hard-coded Protomaps sample archive (`transit.pmtiles`) was removed upstream (HTTP 404). The transit overlay now probes the archive with a 1-byte Range request before adding a `pmtiles://` source and falls back to the `openmaptiles` layers when it is unreachable, instead of retrying a dead fetch on every tile.
+- **Tests**: Added coverage for the transit archive-unreachable fallback.
+
 ## [2.0.0] - 2026-12-25
 
 ### Added

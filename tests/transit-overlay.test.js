@@ -95,14 +95,19 @@ describe('TransitOverlay lifecycle and vector integration', () => {
 
         TransitOverlay.eventsBound = false;
         TransitOverlay.activePopup = null;
+        TransitOverlay._vectorProbe = null;
+        TransitOverlay._vectorProbeUrl = null;
+        // Vector archive probe (1-byte Range fetch) succeeds by default.
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true })));
     });
 
     afterEach(() => {
         vi.clearAllMocks();
     });
 
-    it('sets up base and vector detail layers when setup is called', () => {
+    it('sets up base and vector detail layers when setup is called', async () => {
         TransitOverlay.setup(mockMap, true);
+        await new Promise(r => setTimeout(r, 0)); // async archive probe
 
         // Base vector layers
         expect(mockMap.addLayer).toHaveBeenCalledWith(expect.objectContaining({ id: 'transit-base-rail-casing' }));
@@ -117,16 +122,18 @@ describe('TransitOverlay lifecycle and vector integration', () => {
         expect(TransitOverlay.isVisible).toBe(true);
     });
 
-    it('sets visibility to none when initialized with isVisible = false', () => {
+    it('sets visibility to none when initialized with isVisible = false', async () => {
         TransitOverlay.setup(mockMap, false);
+        await new Promise(r => setTimeout(r, 0)); // async archive probe
 
         expect(layers['transit-vector-routes'].layout.visibility).toBe('none');
         expect(layers['transit-base-rail'].layout.visibility).toBe('none');
         expect(TransitOverlay.isVisible).toBe(false);
     });
 
-    it('toggles layer visibility when setVisible is called', () => {
+    it('toggles layer visibility when setVisible is called', async () => {
         TransitOverlay.setup(mockMap, false);
+        await new Promise(r => setTimeout(r, 0)); // async archive probe
         TransitOverlay.setVisible(true);
 
         expect(mockMap.setLayoutProperty).toHaveBeenCalledWith('transit-vector-routes', 'visibility', 'visible');
@@ -138,6 +145,14 @@ describe('TransitOverlay lifecycle and vector integration', () => {
         expect(TransitOverlay.isVisible).toBe(false);
     });
 
+    it('falls back to openmaptiles layers when the vector archive is unreachable', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })));
+        TransitOverlay.setup(mockMap, true);
+        await new Promise(r => setTimeout(r, 0));
+        expect(mockMap.addSource).not.toHaveBeenCalledWith('transit-vector-source', expect.any(Object));
+        expect(mockMap.addLayer).toHaveBeenCalledWith(expect.objectContaining({ id: 'transit-vector-routes', source: 'openmaptiles' }));
+    });
+
     it('updates vector source url when setVectorSourceUrl is called', () => {
         TransitOverlay.setup(mockMap, true);
         const newUrl = 'pmtiles://https://example.com/custom-transit.pmtiles';
@@ -146,8 +161,9 @@ describe('TransitOverlay lifecycle and vector integration', () => {
         expect(TransitOverlay.vectorSourceUrl).toBe(newUrl);
     });
 
-    it('handles stop and route click popups without errors', () => {
+    it('handles stop and route click popups without errors', async () => {
         TransitOverlay.setup(mockMap, true);
+        await new Promise(r => setTimeout(r, 0)); // async archive probe
         const showPopupSpy = vi.spyOn(TransitOverlay, 'showPopup').mockImplementation(() => {});
 
         // Test stop click

@@ -84,19 +84,62 @@ export const TransitOverlay = {
 
         registerPMTilesProtocol();
         this.addBaseLayers();
-        this.addVectorLayers();
+        this.initVectorLayers();
         this.addCacheLayers();
         this.bindEvents();
         this.refreshCache();
     },
 
+    // The hard-coded Protomaps sample archive (transit.pmtiles) was removed
+    // upstream (HTTP 404). Adding a `pmtiles://` source unconditionally made
+    // MapLibre retry a dead fetch on every tile. Probe the archive first
+    // (1-byte Range request) and only add the vector source when it actually
+    // exists; otherwise fall back to the `openmaptiles` source, which the
+    // vector layers already know how to render from.
+    _vectorProbe: null,
+    _vectorProbeUrl: null,
+
+    async probeVectorSource() {
+        const url = this.vectorSourceUrl;
+        if (this._vectorProbe && this._vectorProbeUrl === url) return this._vectorProbe;
+        const bare = String(url).replace(/^pmtiles:\/\//, '');
+        const probe = (async () => {
+            if (typeof fetch !== 'function') return false;
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5000);
+                try {
+                    const res = await fetch(bare, { method: 'GET', headers: { Range: 'bytes=0-0' }, signal: controller.signal });
+                    return res.ok;
+                } finally {
+                    clearTimeout(timer);
+                }
+            } catch {
+                return false;
+            }
+        })();
+        this._vectorProbe = probe;
+        this._vectorProbeUrl = url;
+        return probe;
+    },
+
+    async initVectorLayers() {
+        const available = await this.probeVectorSource();
+        if (!available) {
+            console.warn(`[TransitOverlay] Vector archive unavailable (${this.vectorSourceUrl}); falling back to openmaptiles layers.`);
+        }
+        this.addVectorLayers(available);
+    },
+
     setVectorSourceUrl(url) {
         if (!url || typeof url !== 'string') return;
         this.vectorSourceUrl = url;
+        this._vectorProbe = null;
+        this._vectorProbeUrl = null;
         if (this.map && this.map.getSource && this.map.getSource('transit-vector-source')) {
             // Remove existing vector layers and recreate source
             this.removeVectorLayers();
-            this.addVectorLayers();
+            this.initVectorLayers();
         }
     },
 
@@ -222,13 +265,14 @@ export const TransitOverlay = {
         }
     },
 
-    addVectorLayers() {
+    addVectorLayers(useVectorSource = true) {
         if (!this.map || !this.map.getSource || !this.map.addSource) return;
 
         const vis = this.isVisible ? 'visible' : 'none';
 
-        // Add Vector Transit Source (PMTiles / Vector Tile archive)
-        if (!this.map.getSource('transit-vector-source')) {
+        // Add Vector Transit Source (PMTiles / Vector Tile archive) only
+        // when the archive was probed reachable; otherwise use openmaptiles.
+        if (useVectorSource && !this.map.getSource('transit-vector-source')) {
             try {
                 this.map.addSource('transit-vector-source', {
                     type: 'vector',

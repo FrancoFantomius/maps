@@ -64,6 +64,27 @@ const serviceWorkerPlugin = () => ({
   },
 });
 
+// MapLibre GL JS resolves its Web Worker as `new URL('./maplibre-gl-worker.mjs',
+// import.meta.url)` relative to the *bundled* entry chunk. Rolldown/Vite does
+// not emit that file (it is only referenced by a string), so on GitHub Pages
+// (and `vite preview`) every worker 404s and the map never renders, while
+// `vite dev` works because import.meta.url still points into node_modules.
+// Copy the self-contained worker next to the assets so the default relative
+// resolution finds it in production too.
+const maplibreWorkerPlugin = () => ({
+  name: 'emit-maplibre-worker',
+  generateBundle() {
+    const workerPath = path.resolve(__dirname, 'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs');
+    if (fs.existsSync(workerPath)) {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'assets/maplibre-gl-worker.mjs',
+        source: fs.readFileSync(workerPath),
+      });
+    }
+  },
+});
+
 const manifestPlugin = () => ({
   name: 'serve-and-bundle',
   configureServer(server) {
@@ -229,6 +250,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    maplibreWorkerPlugin(),
     languagesPlugin(),
     serviceWorkerPlugin(),
     manifestPlugin(),

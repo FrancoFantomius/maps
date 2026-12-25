@@ -4,10 +4,10 @@
 
 | Version | Supported |
 | ------- | --------- |
-| 2.0.0   | ✅        |
-| < 2.0.0 | ❌        |
+| 2.0.1   | ✅        |
+| < 2.0.1 | ❌        |
 
-Only the latest release (currently **2.0.0**) receives security fixes.
+Only the latest release (currently **2.0.1**) receives security fixes.
 
 ## Reporting a Vulnerability
 
