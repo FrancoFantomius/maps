@@ -122,6 +122,29 @@ describe('GPSController', () => {
       expect(btn.className).not.toContain('is-locating');
     });
 
+    it('swaps the md-icon name attribute without leaving literal icon-name text in the icon', () => {
+      document.body.innerHTML = '<md-fab id="btn-gps"><span slot="icon"><md-icon name="my_location" class="gps-icon-main"></md-icon></span></md-fab>';
+      const icon = document.querySelector('.gps-icon-main');
+
+      GPSController.isFollowing = true;
+      GPSController.watchId = 101;
+      GPSController.gpsCoords = null; // locating
+      GPSController.updateUI();
+      expect(icon.getAttribute('name')).toBe('location_searching');
+      expect(icon.textContent).toBe('');
+
+      GPSController.gpsCoords = { lat: 45.438, lng: 10.993 }; // following
+      GPSController.updateUI();
+      expect(icon.getAttribute('name')).toBe('gps_fixed');
+      expect(icon.textContent).toBe('');
+
+      GPSController.watchId = null;
+      GPSController.isFollowing = false;
+      GPSController.updateUI();
+      expect(icon.getAttribute('name')).toBe('my_location');
+      expect(icon.textContent).toBe('');
+    });
+
     it('works when called directly via exported function from ui.js', () => {
       GPSController.isFollowing = false;
       GPSController.watchId = null;

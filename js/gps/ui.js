@@ -95,7 +95,11 @@ export function updateUI(controller = GPSController) {
 
     const setIcon = (iconName) => {
         if (!iconSpan) return;
-        iconSpan.textContent = iconName;
+        // md-icon renders its SVG mask from the reactive `name` attribute.
+        // Never set textContent: a light-DOM text node would be projected
+        // through the icon's <slot>, replacing the mask with the literal
+        // icon name (e.g. "my_location"). Clear any such child first.
+        iconSpan.textContent = '';
         if (typeof iconSpan.setAttribute === 'function') {
             iconSpan.setAttribute('name', iconName);
         }

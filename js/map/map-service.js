@@ -5,8 +5,9 @@ import { MarkerController, createPathPin } from '../markers/index.js';
 import { MeasurementController } from '../measurement/index.js';
 import { RoutingController } from '../routing/index.js';
 import { GPSController } from '../gps/index.js';
-import { ApiService } from '../api/index.js';
+import { ApiService, resolvePlaceLanguage } from '../api/index.js';
 import { DarkMapStyle } from './dark-style.js';
+import { LIBERTY_STYLE_URL, DARK_STYLE_URL, getLocalizedDarkStyle, getLocalizedLibertyStyle } from './localized-style.js';
 import { TransitOverlay } from './transit-overlay.js';
 import { parseUrlCoordinates, formatUrlCoordinates, updateUrlHash } from './url-hash.js';
 
@@ -15,6 +16,9 @@ const STORAGE_KEY_LABELS = 'maps_labels_enabled';
 
 export const MapService = {
     map: null,
+    currentStyleKind: null,
+    appliedStyleKey: null,
+    _styleRequestId: 0,
     activeLayerKey: 'street',
     activeOverlays: { labels: false, bike: false, trekking: false, perspective: false, transport: false },
     isUrlLocationEnabled: true,
@@ -80,8 +84,15 @@ export const MapService = {
         }
 
         const isDark = document.documentElement.classList.contains('dark');
-        const initialStyle = isDark ? DarkMapStyle : 'https://tiles.openfreemap.org/styles/liberty';
+        this.currentStyleKind = isDark ? 'dark' : 'liberty';
+        const styleLanguage = resolvePlaceLanguage();
+        // Dark is a local object, so localize it synchronously. Liberty is a
+        // remote JSON: start from the URL and swap in the localized object
+        // once fetched (see _applyLibertyStyle), which re-fires style.load.
+        const initialStyle = isDark ? getLocalizedDarkStyle(styleLanguage) : LIBERTY_STYLE_URL;
         this.currentStyleUrl = initialStyle;
+        this.appliedStyleKey = `${this.currentStyleKind}:${styleLanguage}`;
+        if (!isDark) this._applyLibertyStyle(styleLanguage);
 
         this.map = new maplibregl.Map({
             container: 'map',
@@ -102,6 +113,11 @@ export const MapService = {
 
         this.map.on('style.load', () => {
             this.setupMapLayersAndSources();
+        });
+
+        // Re-label the map when the app language changes (e.g. en -> it).
+        window.addEventListener('languageChanged', () => {
+            if (this.map && this.currentStyleKind) this.setStyle(this.currentStyleKind === 'dark' ? DarkMapStyle : LIBERTY_STYLE_URL);
         });
 
         this.map.on('rotate', () => {
@@ -1260,13 +1276,45 @@ export const MapService = {
     },
 
     setStyle(styleUrl) {
-        let targetStyle = styleUrl;
-        if (styleUrl === 'https://tiles.openfreemap.org/styles/dark') {
-            targetStyle = DarkMapStyle;
+        const kind = styleUrl === LIBERTY_STYLE_URL ? 'liberty'
+            : (styleUrl === DARK_STYLE_URL || styleUrl === DarkMapStyle) ? 'dark' : null;
+        if (!kind) { // Unknown style: preserve the previous pass-through behaviour.
+            if (this.map && this.currentStyleUrl !== styleUrl) {
+                this.currentStyleUrl = styleUrl;
+                this.map.setStyle(styleUrl);
+            }
+            return;
         }
-        if (this.map && this.currentStyleUrl !== targetStyle) {
+        const language = resolvePlaceLanguage();
+        const key = `${kind}:${language}`;
+        if (this.currentStyleKind === kind && this.appliedStyleKey === key) return;
+        this.currentStyleKind = kind;
+        this.appliedStyleKey = key;
+        if (!this.map) return;
+        if (kind === 'dark') {
+            const targetStyle = getLocalizedDarkStyle(language);
             this.currentStyleUrl = targetStyle;
             this.map.setStyle(targetStyle);
+        } else {
+            this._applyLibertyStyle(language);
+        }
+    },
+
+    async _applyLibertyStyle(language) {
+        const requestId = ++this._styleRequestId;
+        try {
+            const targetStyle = await getLocalizedLibertyStyle(language);
+            // A newer theme/language request superseded this one, or the
+            // user already switched away from Liberty: do not clobber it.
+            if (requestId !== this._styleRequestId || this.currentStyleKind !== 'liberty' || !this.map) return;
+            this.currentStyleUrl = targetStyle;
+            this.map.setStyle(targetStyle);
+        } catch (err) {
+            // Fall back to the unlocalized remote style rather than no map.
+            if (requestId === this._styleRequestId && this.currentStyleKind === 'liberty' && this.map) {
+                this.currentStyleUrl = LIBERTY_STYLE_URL;
+                this.map.setStyle(LIBERTY_STYLE_URL);
+            }
         }
     },
 

@@ -537,9 +537,9 @@ export const RoutingController = {
         if (summary) summary.classList.add('hidden');
         if (stepsList) {
             stepsList.innerHTML = `
-                <div class="text-center py-8 text-slate-400 dark:text-slate-500 text-xs">
-                    <span class="material-icons-outlined text-3xl mb-2 block opacity-40">alt_route</span>
-                    Set origin and destination to see route directions
+                <div class="nav-steps-empty">
+                    <md-icon name="alt_route" class="nav-steps-empty-icon"></md-icon>
+                    <span>Set origin and destination to see route directions</span>
                 </div>
             `;
         }
@@ -640,9 +640,9 @@ export const RoutingController = {
         const stepsList = document.getElementById('nav-steps-list');
         if (stepsList) {
             stepsList.innerHTML = `
-                <div class="text-center py-8 text-slate-400 dark:text-slate-500 text-xs animate-pulse">
-                    <span class="material-icons-outlined text-3xl mb-2 block">route</span>
-                    Calculating route...
+                <div class="nav-steps-empty animate-pulse">
+                    <md-icon name="route" class="nav-steps-empty-icon"></md-icon>
+                    <span>Calculating route...</span>
                 </div>
             `;
         }
@@ -653,9 +653,9 @@ export const RoutingController = {
             if (!data || data.code !== 'Ok' || !data.routes || data.routes.length === 0) {
                 if (stepsList) {
                     stepsList.innerHTML = `
-                        <div class="text-center py-8 text-red-400 dark:text-red-500 text-xs">
-                            <span class="material-icons-outlined text-3xl mb-2 block">error_outline</span>
-                            Could not find a route between these points
+                        <div class="nav-steps-empty text-red-500 dark:text-red-400">
+                            <md-icon name="error_outline" class="nav-steps-empty-icon"></md-icon>
+                            <span>Could not find a route between these points</span>
                         </div>
                     `;
                 }
@@ -682,9 +682,9 @@ export const RoutingController = {
             console.error('Route calculation failed:', err);
             if (stepsList) {
                 stepsList.innerHTML = `
-                    <div class="text-center py-8 text-red-400 dark:text-red-500 text-xs">
-                        <span class="material-icons-outlined text-3xl mb-2 block">wifi_off</span>
-                        Network error — check your connection
+                    <div class="nav-steps-empty text-red-500 dark:text-red-400">
+                        <md-icon name="wifi_off" class="nav-steps-empty-icon"></md-icon>
+                        <span>Network error — check your connection</span>
                     </div>
                 `;
             }

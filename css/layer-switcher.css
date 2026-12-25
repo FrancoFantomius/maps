@@ -202,7 +202,7 @@
 /* Mobile responsive adjustments */
 @media (max-width: 767px), (max-height: 767px) {
   .zoom-controls-wrapper,
-  #btn-layers {
+  #layer-toggle-btn {
     display: none !important;
   }
 }

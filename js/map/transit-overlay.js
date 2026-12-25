@@ -3,6 +3,8 @@
 
 import * as maplibregl from 'maplibre-gl';
 import * as pmtiles from 'pmtiles';
+import { TransitRouteCache, padBounds } from './transit-cache.js';
+import { ApiService } from '../api/index.js';
 
 let pmtilesProtocolRegistered = false;
 
@@ -63,6 +65,19 @@ export const TransitOverlay = {
         'transit-vector-stops-label'
     ],
 
+    // Zoom-independent cached GeoJSON layers (see transit-cache.js).
+    // Deliberately NO minzoom/maxzoom: once fetched, lines/stops are
+    // rendered at every zoom; only line width/label size scale.
+    cacheLayerIds: [
+        'transit-cache-routes-casing',
+        'transit-cache-routes',
+        'transit-cache-routes-label',
+        'transit-cache-stops',
+        'transit-cache-stops-label'
+    ],
+    cache: null,
+    _cacheRefreshTimer: null,
+
     setup(map, isVisible = false) {
         this.map = map;
         this.isVisible = Boolean(isVisible);
@@ -70,7 +85,9 @@ export const TransitOverlay = {
         registerPMTilesProtocol();
         this.addBaseLayers();
         this.addVectorLayers();
+        this.addCacheLayers();
         this.bindEvents();
+        this.refreshCache();
     },
 
     setVectorSourceUrl(url) {
@@ -367,6 +384,81 @@ export const TransitOverlay = {
         }
     },
 
+    ensureCache() {
+        if (!this.cache) {
+            this.cache = new TransitRouteCache({
+                fetchBounds: bounds => ApiService.fetchTransitRoutesInBounds(bounds)
+            });
+        }
+        return this.cache;
+    },
+
+    addCacheLayers() {
+        if (!this.map || !this.map.getSource || !this.map.addSource) return;
+        const vis = this.isVisible ? 'visible' : 'none';
+        const empty = { type: 'FeatureCollection', features: [] };
+        if (!this.map.getSource('transit-cache-routes-source')) {
+            this.map.addSource('transit-cache-routes-source', { type: 'geojson', data: empty });
+        }
+        if (!this.map.getSource('transit-cache-stops-source')) {
+            this.map.addSource('transit-cache-stops-source', { type: 'geojson', data: empty });
+        }
+        const routePaint = {
+            'line-color': ['coalesce', ['get', 'colour'], ['match', ['get', 'route'], 'subway', '#ef4444', 'tram', '#ea580c', 'train', '#7c3aed', 'light_rail', '#d97706', 'bus', '#0284c7', 'ferry', '#06b6d4', '#2563eb']],
+            'line-opacity': 0.95
+        };
+        if (!this.map.getLayer('transit-cache-routes-casing')) {
+            this.map.addLayer({ id: 'transit-cache-routes-casing', type: 'line', source: 'transit-cache-routes-source',
+                layout: { visibility: vis, 'line-cap': 'round', 'line-join': 'round' },
+                paint: { 'line-color': '#0f172a', 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 2, 12, 4, 16, 7], 'line-opacity': 0.6 } });
+        }
+        if (!this.map.getLayer('transit-cache-routes')) {
+            this.map.addLayer({ id: 'transit-cache-routes', type: 'line', source: 'transit-cache-routes-source',
+                layout: { visibility: vis, 'line-cap': 'round', 'line-join': 'round' },
+                paint: { ...routePaint, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 1.5, 12, 3, 16, 5] } });
+        }
+        if (!this.map.getLayer('transit-cache-routes-label')) {
+            this.map.addLayer({ id: 'transit-cache-routes-label', type: 'symbol', source: 'transit-cache-routes-source',
+                filter: ['has', 'ref'],
+                layout: { visibility: vis, 'symbol-placement': 'line', 'text-field': ['get', 'ref'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 12, 11, 16, 12], 'text-padding': 5 },
+                paint: { 'text-color': '#ffffff', 'text-halo-color': ['coalesce', ['get', 'colour'], '#1e293b'], 'text-halo-width': 2.5 } });
+        }
+        if (!this.map.getLayer('transit-cache-stops')) {
+            this.map.addLayer({ id: 'transit-cache-stops', type: 'circle', source: 'transit-cache-stops-source',
+                layout: { visibility: vis },
+                paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3, 13, 4, 16, 6, 18, 8], 'circle-color': ['match', ['get', 'routeType'], 'tram', '#ea580c', 'train', '#7c3aed', 'bus', '#0284c7', '#2563eb'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 } });
+        }
+        if (!this.map.getLayer('transit-cache-stops-label')) {
+            this.map.addLayer({ id: 'transit-cache-stops-label', type: 'symbol', source: 'transit-cache-stops-source',
+                filter: ['has', 'name'],
+                layout: { visibility: vis, 'text-field': ['get', 'name'], 'text-size': 10.5, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
+                paint: { 'text-color': '#0f172a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 } });
+        }
+    },
+
+    // Fetch only uncovered cells around the viewport, then push the whole
+    // persisted cache into the GeoJSON sources. Zoom changes alone hit the
+    // cache (no fetch, no disappearance); panning fetches new cells only.
+    refreshCache() {
+        if (!this.map || typeof this.map.getBounds !== 'function') return;
+        clearTimeout(this._cacheRefreshTimer);
+        this._cacheRefreshTimer = setTimeout(async () => {
+            if (!this.isVisible) return;
+            const b = this.map.getBounds();
+            const bounds = padBounds({ west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() }, 0.2);
+            if (!bounds) return;
+            const cache = this.ensureCache();
+            await cache.refresh(bounds);
+            const { routes, stops } = await cache.getFeatures();
+            const setData = (id, features) => {
+                const src = this.map.getSource && this.map.getSource(id);
+                if (src && typeof src.setData === 'function') src.setData({ type: 'FeatureCollection', features });
+            };
+            setData('transit-cache-routes-source', routes);
+            setData('transit-cache-stops-source', stops);
+        }, 400);
+    },
+
     removeVectorLayers() {
         if (!this.map) return;
         for (const layerId of this.vectorLayerIds) {
@@ -384,8 +476,12 @@ export const TransitOverlay = {
         this.eventsBound = true;
 
         if (typeof this.map.on === 'function') {
+            // Fetch newly panned-into cells (debounced inside refreshCache).
+            // Pure zoom changes are cache hits, so lines survive any zoom.
+            this.map.on('moveend', () => this.refreshCache());
+
             // Stops click & hover
-            const stopLayers = ['transit-vector-stops', 'transit-base-stations'];
+            const stopLayers = ['transit-vector-stops', 'transit-cache-stops', 'transit-base-stations'];
             for (const layerId of stopLayers) {
                 this.map.on('click', layerId, (e) => this.handleStopClick(e));
                 this.map.on('mouseenter', layerId, () => {
@@ -397,7 +493,7 @@ export const TransitOverlay = {
             }
 
             // Routes click & hover
-            const routeLayers = ['transit-vector-routes', 'transit-base-transit'];
+            const routeLayers = ['transit-vector-routes', 'transit-cache-routes', 'transit-base-transit'];
             for (const layerId of routeLayers) {
                 this.map.on('click', layerId, (e) => this.handleRouteClick(e));
                 this.map.on('mouseenter', layerId, () => {
@@ -414,7 +510,7 @@ export const TransitOverlay = {
         this.isVisible = Boolean(show);
         const vis = this.isVisible ? 'visible' : 'none';
 
-        const allLayers = [...this.baseLayerIds, ...this.vectorLayerIds];
+        const allLayers = [...this.baseLayerIds, ...this.vectorLayerIds, ...this.cacheLayerIds];
         if (this.map && typeof this.map.setLayoutProperty === 'function') {
             for (const layerId of allLayers) {
                 if (this.map.getLayer && this.map.getLayer(layerId)) {
@@ -427,6 +523,7 @@ export const TransitOverlay = {
             this.activePopup.remove();
             this.activePopup = null;
         }
+        if (this.isVisible) this.refreshCache();
     },
 
     handleStopClick(e) {

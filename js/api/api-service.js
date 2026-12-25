@@ -1,14 +1,58 @@
 // maps API Request Service - js/api/api-service.js
 
+// Keep in sync with TranslationController.supportedLanguages. Used only to
+// pick a Nominatim `accept-language` value for place names (e.g. "Rome"
+// vs "Roma"); UI strings are handled separately by TranslationController.
+const PLACE_LANGUAGE_CODES = ['en', 'it', 'es', 'fr', 'de', 'zh', 'ja', 'ar', 'ru', 'pt', 'hi'];
+
+function normalizePlaceLanguage(code) {
+    if (typeof code !== 'string') return null;
+    const normalized = code.trim().split('-')[0].toLowerCase();
+    return PLACE_LANGUAGE_CODES.includes(normalized) ? normalized : null;
+}
+
+/**
+ * Resolve the language Nominatim should use for place names.
+ * Priority: explicit argument > ApiService.language > saved app preference
+ * (language_preference) > browser language > 'en'. A 'system' preference
+ * therefore follows the browser, exactly like TranslationController does.
+ */
+export function resolvePlaceLanguage(explicit) {
+    const fromExplicit = normalizePlaceLanguage(explicit);
+    if (fromExplicit) return fromExplicit;
+    if (typeof ApiService !== 'undefined' && ApiService.language) {
+        const fromOverride = normalizePlaceLanguage(ApiService.language);
+        if (fromOverride) return fromOverride;
+    }
+    try {
+        const pref = typeof localStorage !== 'undefined' ? localStorage.getItem('language_preference') : null;
+        if (pref && pref !== 'system') {
+            const fromPref = normalizePlaceLanguage(pref);
+            if (fromPref) return fromPref;
+        }
+    } catch (e) { /* storage unavailable: fall through */ }
+    try {
+        if (typeof navigator !== 'undefined') {
+            const raw = (navigator.languages && navigator.languages.length ? navigator.languages[0] : navigator.language) || '';
+            const fromBrowser = normalizePlaceLanguage(raw);
+            if (fromBrowser) return fromBrowser;
+        }
+    } catch (e) { /* ignore */ }
+    return 'en';
+}
+
 export const ApiService = {
-    async reverseGeocode(lat, lng) {
-        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
+    // Optional override (e.g. set by TranslationController); null = auto-resolve.
+    language: null,
+
+    async reverseGeocode(lat, lng, language) {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=${encodeURIComponent(resolvePlaceLanguage(language))}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`Nominatim reverse geocode failed: ${res.statusText}`);
         return await res.json();
     },
 
-    async searchGeocode(query, limit = null, options = {}) {
+    async searchGeocode(query, limit = null, options = {}, language) {
         let url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&extratags=1&namedetails=1`;
         if (limit) {
             url += `&limit=${limit}`;
@@ -23,8 +67,10 @@ export const ApiService = {
                 if (options.bounded !== undefined) {
                     url += `&bounded=${options.bounded ? 1 : 0}`;
                 }
+                if (!language && options.language) language = options.language;
             }
         }
+        url += `&accept-language=${encodeURIComponent(resolvePlaceLanguage(language))}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`Nominatim search geocode failed: ${res.statusText}`);
         return await res.json();
@@ -49,6 +95,20 @@ export const ApiService = {
         const url = `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`Overpass query failed: ${res.statusText}`);
+        return await res.json();
+    },
+
+    async fetchTransitRoutesInBounds(bounds) {
+        // One Overpass query for a whole (uncovered) area. `>;` pulls in
+        // relation members and `out body geom` gives full way geometry,
+        // so cached routes stay detailed at every zoom level.
+        const { west, south, east, north } = bounds;
+        const bbox = `${south},${west},${north},${east}`;
+        const query = `[out:json][timeout:25];(relation["route"~"bus|tram|subway|light_rail|train|ferry|monorail|trolleybus"](bbox);node["highway"="bus_stop"](bbox);node["railway"~"tram_stop|station|halt"](bbox);node["public_transport"~"platform|stop_position"](bbox););out body;>;out body geom qt;`
+            .replaceAll('bbox', bbox);
+        const url = `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Transit bounds fetch failed: ${res.statusText}`);
         return await res.json();
     },
 

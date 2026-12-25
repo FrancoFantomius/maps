@@ -164,7 +164,10 @@ function getRenderedLabelName(point) {
     if (!labelFeature) return '';
 
     const properties = labelFeature.properties;
-    return properties['name:en'] || properties.name || properties['name:latin'] || properties.name_int || '';
+    // Prefer the name in the app's current language (e.g. name:it -> "Roma")
+    // over the English/default name used for the Wikipedia lookup.
+    const lang = (typeof TranslationController !== 'undefined' && TranslationController.currentLang) || 'en';
+    return properties[`name:${lang}`] || properties['name:en'] || properties.name || properties['name:latin'] || properties.name_int || '';
 }
 
 async function loadPoiAndPathDetails(latlng, labelName = '') {
