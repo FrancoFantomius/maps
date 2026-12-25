@@ -37,7 +37,82 @@ export function goBackFromSheet(sheetId, { HUDController, MeasurementController,
     }
 }
 
+/**
+ * Directions and measurement are side sheets on desktop but bottom
+ * sheets on mobile. The tag cannot be changed with CSS, so swap the
+ * element (moving all child nodes, which preserves their listeners)
+ * when the viewport crosses the 767px breakpoint. Only swaps while
+ * closed, so an open sheet is never torn down mid-interaction.
+ */
+export function syncResponsiveSheet(sheetId) {
+    const sheet = document.getElementById(sheetId);
+    if (!sheet) return;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    const desiredTag = isMobile ? 'md-bottom-sheet' : 'md-side-sheet';
+    if (sheet.tagName.toLowerCase() === desiredTag) return;
+    if (sheet.hasAttribute('open') || sheet.open) {
+        // Defer until the current sheet closes.
+        sheet.addEventListener('close', () => syncResponsiveSheet(sheetId), { once: true });
+        return;
+    }
+    const next = document.createElement(desiredTag);
+    next.setAttribute('id', sheetId);
+    next.setAttribute('hide-close-button', '');
+    if (isMobile) {
+        next.setAttribute('type', 'modal');
+    } else {
+        next.setAttribute('type', 'standard');
+        next.setAttribute('side', 'start');
+    }
+    while (sheet.firstChild) next.appendChild(sheet.firstChild);
+    sheet.replaceWith(next);
+    // The replacement element has no listeners of its own.
+    bindSheetCloseHandlers();
+}
+
+// Bottom sheets whose drag handle must resize (expand/collapse) the
+// sheet instead of dismissing it, and the class marking the peek state.
+const RESIZABLE_SHEETS = {
+    'nav-sheet': 'nav-collapsed',
+    'measure-sheet': 'measure-collapsed',
+};
+
+function syncAllResponsiveSheets() {
+    syncResponsiveSheet('nav-sheet');
+    syncResponsiveSheet('measure-sheet');
+}
+
+// Set by setupHUDUI so bindSheetCloseHandlers() can also re-bind a
+// sheet element recreated by syncResponsiveSheet().
+let hudControllerRef = null;
+
+function bindSheetCloseHandlers() {
+    const bindings = [
+        ['saved-places-sheet', 'saved-places'],
+        ['measure-sheet', 'measure'],
+        ['nav-sheet', 'route'],
+    ];
+    bindings.forEach(([sheetId, state]) => {
+        const sheet = document.getElementById(sheetId);
+        if (!sheet || sheet._bound) return;
+        sheet._bound = true;
+        const onClose = (e) => {
+            if (e.target && e.target !== sheet) return;
+            if (hudControllerRef && hudControllerRef.currentState === state) {
+                hudControllerRef.setState('places');
+            }
+        };
+        sheet.addEventListener('close', onClose);
+        sheet.addEventListener('close-click', onClose);
+    });
+}
+
 export function setupHUDUI(HUDController, SearchController, MarkerController, MeasurementController, RoutingController) {
+    hudControllerRef = HUDController;
+    syncAllResponsiveSheets();
+    if (typeof window !== 'undefined' && window.matchMedia) {
+        window.matchMedia('(max-width: 767px)').addEventListener('change', syncAllResponsiveSheets);
+    }
     // Mobile-only back buttons in each sheet header (hidden on desktop,
     // where the search bar's menu/back button serves the same purpose).
     document.querySelectorAll('.sheet-back-btn').forEach((btn) => {
@@ -45,7 +120,7 @@ export function setupHUDUI(HUDController, SearchController, MarkerController, Me
         btn._bound = true;
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            goBackFromSheet(btn.closest('md-side-sheet')?.id, { HUDController, MeasurementController, RoutingController });
+            goBackFromSheet(btn.closest('md-side-sheet, md-bottom-sheet')?.id, { HUDController, MeasurementController, RoutingController });
         });
     });
     // Toggle Saved Places (My Places) list
@@ -62,54 +137,40 @@ export function setupHUDUI(HUDController, SearchController, MarkerController, Me
     }
 
 
-    const savedPlacesSheet = document.getElementById('saved-places-sheet');
-    if (savedPlacesSheet && !savedPlacesSheet._bound) {
-        savedPlacesSheet._bound = true;
-        savedPlacesSheet.addEventListener('close', (e) => {
-            if (e.target && e.target !== savedPlacesSheet) return;
-            if (HUDController && HUDController.currentState === 'saved-places') {
-                HUDController.setState('places');
-            }
-        });
-        savedPlacesSheet.addEventListener('close-click', (e) => {
-            if (e.target && e.target !== savedPlacesSheet) return;
-            if (HUDController && HUDController.currentState === 'saved-places') {
-                HUDController.setState('places');
-            }
-        });
-    }
-
-    const measureSheet = document.getElementById('measure-sheet');
-    if (measureSheet && !measureSheet._bound) {
-        measureSheet._bound = true;
-        measureSheet.addEventListener('close', (e) => {
-            if (e.target && e.target !== measureSheet) return;
-            if (HUDController && HUDController.currentState === 'measure') {
-                HUDController.setState('places');
-            }
-        });
-        measureSheet.addEventListener('close-click', (e) => {
-            if (e.target && e.target !== measureSheet) return;
-            if (HUDController && HUDController.currentState === 'measure') {
-                HUDController.setState('places');
-            }
-        });
-    }
-
-    const navSheet = document.getElementById('nav-sheet');
-    if (navSheet && !navSheet._bound) {
-        navSheet._bound = true;
-        navSheet.addEventListener('close', (e) => {
-            if (e.target && e.target !== navSheet) return;
-            if (HUDController && HUDController.currentState === 'route') {
-                HUDController.setState('places');
-            }
-        });
-        navSheet.addEventListener('close-click', (e) => {
-            if (e.target && e.target !== navSheet) return;
-            if (HUDController && HUDController.currentState === 'route') {
-                HUDController.setState('places');
-            }
-        });
-    }
+    bindSheetCloseHandlers();
+    // Mobile bottom sheets: dragging must contract/expand the sheet
+    // (so more of the map stays visible), never dismiss it.
+    // md-bottom-sheet closes past a drag threshold, so intercept
+    // pointerdown on its drag handle in the capture phase (before
+    // the shadow-DOM handler) and snap between expanded and
+    // collapsed (peek) states instead. Bound on document so it
+    // survives syncResponsiveSheet() re-creating the element.
+    document.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        if (!e.composedPath().some((el) => el.classList?.contains('drag-handle-container'))) return;
+        const sheet = e.composedPath().find((el) => el.id && RESIZABLE_SHEETS[el.id]);
+        if (!sheet || sheet.tagName.toLowerCase() !== 'md-bottom-sheet') return;
+        const collapsedClass = RESIZABLE_SHEETS[sheet.id];
+        e.stopPropagation();
+        e.preventDefault();
+        const startY = e.clientY;
+        const wasCollapsed = sheet.classList.contains(collapsedClass);
+        const sheetEl = sheet.shadowRoot?.querySelector('.sheet');
+        const onMove = (ev) => {
+            const deltaY = ev.clientY - startY;
+            if (sheetEl) sheetEl.style.transform = `translateY(${wasCollapsed ? deltaY : Math.max(0, deltaY)}px)`;
+        };
+        const onUp = (ev) => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            if (sheetEl) sheetEl.style.transform = '';
+            const deltaY = ev.clientY - startY;
+            if (!wasCollapsed && deltaY > 48) sheet.classList.add(collapsedClass);
+            else if (wasCollapsed && deltaY < -48) sheet.classList.remove(collapsedClass);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+    }, true);
 }

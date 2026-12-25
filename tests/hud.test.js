@@ -1,6 +1,6 @@
 // tests/hud.test.js
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HUDController, goBackFromSheet, setupHUDUI } from '../js/hud/index.js';
+import { HUDController, goBackFromSheet, setupHUDUI, syncResponsiveSheet } from '../js/hud/index.js';
 import { MapService } from '../js/map/index.js';
 import { MarkerController } from '../js/markers/index.js';
 
@@ -155,6 +155,63 @@ describe('HUDController', () => {
       setupHUDUI(hud, {}, {}, measure, routing);
       document.querySelector('.sheet-back-btn').click();
       expect(measure.exit).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('responsive sheets', () => {
+    function stubMobile(matches) {
+      window.matchMedia = vi.fn().mockImplementation((query) => ({
+        matches,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+    }
+
+    it('swaps measure-sheet to a modal bottom sheet on mobile, preserving children', () => {
+      stubMobile(true);
+      document.body.innerHTML = `<md-side-sheet id="measure-sheet" side="start" type="standard" hide-close-button><div id="measure-total-value">0.00 km</div></md-side-sheet>`;
+      syncResponsiveSheet('measure-sheet');
+      const sheet = document.getElementById('measure-sheet');
+      expect(sheet.tagName.toLowerCase()).toBe('md-bottom-sheet');
+      expect(sheet.getAttribute('type')).toBe('modal');
+      expect(sheet.hasAttribute('hide-close-button')).toBe(true);
+      expect(document.getElementById('measure-total-value')).not.toBeNull();
+    });
+
+    it('swaps nav-sheet to a modal bottom sheet on mobile', () => {
+      stubMobile(true);
+      document.body.innerHTML = `<md-side-sheet id="nav-sheet"></md-side-sheet>`;
+      syncResponsiveSheet('nav-sheet');
+      expect(document.getElementById('nav-sheet').tagName.toLowerCase()).toBe('md-bottom-sheet');
+    });
+
+    it('keeps measure-sheet as a side sheet on desktop', () => {
+      stubMobile(false);
+      document.body.innerHTML = `<md-side-sheet id="measure-sheet"></md-side-sheet>`;
+      syncResponsiveSheet('measure-sheet');
+      expect(document.getElementById('measure-sheet').tagName.toLowerCase()).toBe('md-side-sheet');
+    });
+
+    it('swaps a bottom-sheet measure-sheet back to a side sheet on desktop', () => {
+      stubMobile(false);
+      document.body.innerHTML = `<md-bottom-sheet id="measure-sheet" type="modal"></md-bottom-sheet>`;
+      syncResponsiveSheet('measure-sheet');
+      const sheet = document.getElementById('measure-sheet');
+      expect(sheet.tagName.toLowerCase()).toBe('md-side-sheet');
+      expect(sheet.getAttribute('type')).toBe('standard');
+      expect(sheet.getAttribute('side')).toBe('start');
+    });
+
+    it('defers swapping an open sheet until it closes', () => {
+      stubMobile(true);
+      document.body.innerHTML = `<md-side-sheet id="measure-sheet" open></md-side-sheet>`;
+      syncResponsiveSheet('measure-sheet');
+      expect(document.getElementById('measure-sheet').tagName.toLowerCase()).toBe('md-side-sheet');
     });
   });
 

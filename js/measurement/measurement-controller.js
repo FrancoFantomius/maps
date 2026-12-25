@@ -58,6 +58,8 @@ export const MeasurementController = {
         RoutingController.exit();
         this.exit();
         this.isMeasureMode = true;
+        // Start expanded (e.g. after a previous drag-contracted sheet).
+        document.getElementById('measure-sheet')?.classList.remove('measure-collapsed');
         const container = MapService.getContainer();
         if (container) {
             container.style.cursor = 'crosshair';

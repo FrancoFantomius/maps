@@ -25,10 +25,35 @@
 @media (max-width: 767px) {
   #place-details-sheet,
   #saved-places-sheet,
-  #measure-sheet,
-  #nav-sheet {
+  #measure-sheet {
     --md-side-sheet-width: 100vw;
     max-width: 100vw;
+  }
+  /* #nav-sheet / #measure-sheet are swapped to <md-bottom-sheet> by
+     syncResponsiveSheet() (js/hud/ui.js); anchor them to the bottom
+     instead of the side. */
+  md-bottom-sheet#nav-sheet,
+  md-bottom-sheet#measure-sheet {
+    --md-bottom-sheet-max-width: 100%;
+    --md-bottom-sheet-max-height: 85dvh;
+  }
+  /* Drag-contracted peek: keep the mode selector, waypoints and
+     route summary visible, hide the (long) turn-by-turn list. */
+  md-bottom-sheet#nav-sheet.nav-collapsed {
+    --md-bottom-sheet-max-height: 42dvh;
+  }
+  md-bottom-sheet#nav-sheet.nav-collapsed #nav-steps-list {
+    display: none;
+  }
+  /* Drag-contracted peek for measure: keep the title, mode selector
+     and total/travel-time summary visible, hide the point list and
+     save actions so more of the map is visible. */
+  md-bottom-sheet#measure-sheet.measure-collapsed {
+    --md-bottom-sheet-max-height: 42dvh;
+  }
+  md-bottom-sheet#measure-sheet.measure-collapsed .measure-breakdown-section,
+  md-bottom-sheet#measure-sheet.measure-collapsed .measure-footer-actions {
+    display: none;
   }
 }
 
@@ -567,6 +592,28 @@
 
 .measure-mode-group md-button {
   flex: 1;
+}
+
+/* Mobile only: contract unselected mode buttons to icon-only (the
+   selected/filled button keeps its label and grows), mirroring the
+   nav-mode-group treatment but scoped to the 767px breakpoint so
+   desktop keeps all three labels. Selection is signalled solely by
+   the `variant` attribute toggled in updateModeButtonsUI(), and each
+   button already carries an aria-label for the icon-only state. */
+@media (max-width: 767px) {
+  .measure-mode-group md-button {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: flex 0.2s ease;
+  }
+
+  .measure-mode-group md-button[variant="filled"] {
+    flex: 1.4 1 0;
+  }
+
+  .measure-mode-group md-button:not([variant="filled"]) span {
+    display: none !important;
+  }
 }
 
 .measure-summary-section {

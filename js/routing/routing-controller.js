@@ -504,6 +504,8 @@ export const RoutingController = {
         MeasurementController.exit();
         this.exit();
         this.isRouteMode = true;
+        // Start expanded (e.g. after a previous drag-contracted sheet).
+        document.getElementById('nav-sheet')?.classList.remove('nav-collapsed');
         HUDController.setState('route');
 
         setTimeout(() => {
@@ -584,6 +586,15 @@ export const RoutingController = {
     },
 
     handleClick(latlng) {
+        // Both endpoints are set: a map click must not move the
+        // destination. Clicking an alternative route is handled by
+        // the 'alternative-routes-layer' click handler (which
+        // promotes it); any other click is just the user moving
+        // around the map, so leave the route untouched.
+        if (this.routeStart && this.routeEnd) {
+            this.closeAllAutocomplete();
+            return;
+        }
         if (this.navFocusedInput === 'destination' || this.routeStart) {
             ApiService.reverseGeocode(latlng.lat, latlng.lng).then(res => {
                 let name = `${latlng.lat.toFixed(4)}, ${latlng.lng.toFixed(4)}`;
@@ -674,7 +685,9 @@ export const RoutingController = {
             // Fit bounds
             this.fitRouteBounds(data.routes[0].geometry);
 
-            // Render summary & steps
+            // Render summary & steps (expand a drag-contracted sheet so
+            // the new directions are visible).
+            document.getElementById('nav-sheet')?.classList.remove('nav-collapsed');
             this.renderRouteSummary(data.routes[0]);
             this.renderRouteSteps(data.routes[0]);
 
@@ -828,7 +841,10 @@ export const RoutingController = {
                 iconContainer.classList.add('bg-blue-50', 'dark:bg-blue-950/30', 'text-blue-500');
             }
 
-            clone.querySelector('.step-icon').textContent = icon;
+            // Render via <md-icon> (local SVG mask), not a font glyph:
+            // no Material Icons font is loaded, so textContent would
+            // show the raw name (e.g. "flag", "trip_origin").
+            clone.querySelector('.step-icon').setAttribute('name', icon);
             
             if (isLast) {
                 clone.querySelector('.step-line').remove();

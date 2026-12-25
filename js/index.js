@@ -39,6 +39,15 @@ if (buttonClass && buttonClass.elementStyles && !buttonClass._responsivePatched)
             min-width: 36px;
             padding: 0 8px;
         }
+        /* Mobile only: unselected measure-mode buttons are icon-only
+           (label hidden in css/sidebar.css), so drop the label padding. */
+        @media (max-width: 767px) {
+            :host-context(.measure-mode-group):not([variant="filled"]) button,
+            :host-context(.measure-mode-group):not([variant="filled"]) a {
+                min-width: 36px;
+                padding: 0 8px;
+            }
+        }
     `);
 }
 
@@ -98,6 +107,17 @@ if (bottomSheetClass && !bottomSheetClass._scrimPatched) {
         :host(#settings-panel) .content {
             padding: 6px 20px 10px 20px !important;
             gap: 6px !important;
+        }
+        /* Animate the directions / measure sheets between expanded
+           and the drag-contracted peek (--md-bottom-sheet-max-height). */
+        :host(#nav-sheet) .sheet,
+        :host(#measure-sheet) .sheet {
+            transition: transform 300ms cubic-bezier(0.2, 0, 0, 1), max-height 300ms cubic-bezier(0.2, 0, 0, 1), visibility 300ms cubic-bezier(0.2, 0, 0, 1) !important;
+            /* Stay above the md-fab stack (#map-controls-stack is
+               z-index 1010 via .bottom-ui-element in
+               css/settings-panel.css, above the component's own
+               .sheet z-index 1000). */
+            z-index: 1011 !important;
         }
     `;
     if (bottomSheetClass.styles) {

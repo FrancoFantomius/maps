@@ -33,6 +33,7 @@ vi.mock('../js/hud/index.js', () => ({
 vi.mock('../js/api/index.js', () => ({
   ApiService: {
     calculateRoute: vi.fn(),
+    reverseGeocode: vi.fn(),
   },
 }));
 
@@ -126,6 +127,29 @@ describe('RoutingController', () => {
 
       const stepsList = document.getElementById('nav-steps-list');
       expect(stepsList.innerHTML).toContain('Could not find a route between these points');
+    });
+  });
+
+  describe('handleClick', () => {
+    it('does not re-set the destination once start and end are selected', () => {
+      RoutingController.routeStart = { lat: 45.4, lng: 11.8 };
+      RoutingController.routeEnd = { lat: 45.5, lng: 11.9 };
+      document.getElementById('nav-dest-input').value = 'Existing destination';
+
+      RoutingController.handleClick({ lat: 46.0, lng: 12.0 });
+
+      expect(ApiService.reverseGeocode).not.toHaveBeenCalled();
+      expect(RoutingController.routeEnd).toEqual({ lat: 45.5, lng: 11.9 });
+      expect(document.getElementById('nav-dest-input').value).toBe('Existing destination');
+    });
+
+    it('still sets the origin from a map click when no endpoint is set', async () => {
+      ApiService.reverseGeocode.mockResolvedValueOnce({ display_name: 'Somewhere, Italy' });
+      const setOrigin = vi.spyOn(RoutingController, 'setOrigin').mockImplementation(() => {});
+
+      RoutingController.handleClick({ lat: 45.4, lng: 11.8 });
+      await vi.waitFor(() => expect(setOrigin).toHaveBeenCalledWith({ lat: 45.4, lng: 11.8 }, 'Somewhere, Italy', true));
+      setOrigin.mockRestore();
     });
   });
 
