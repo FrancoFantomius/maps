@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.2] - 2026-12-26
+
+### Changed
+- **Theme Tokens / `light-dark()`**: Consolidated the duplicated light/dark CSS token sets in `css/style.css` into single `light-dark()` definitions, added `color-scheme` / `accent-color` so native controls, scrollbars and form elements follow the selected theme, and added a `<meta name="color-scheme">` tag. Hard-coded indigo fallbacks were removed in favour of the theme-aware `--color-indigo` / `--md-sys-color-primary` variables across the account, layer switcher, map controls, settings panel, and sidebar styles.
+- **Accent-Aware Pins & Route Lines**: POI/home pins and route lines now resolve the current M3 primary via the new `browserAccentColor()` helper (falling back to the previous static indigo where no document style is available), so they follow light/dark theme changes instead of staying fixed indigo.
+- **Settings Map Types**: Reordered the settings map-type squares so Topological comes before Bike Paths.
+
+### Fixed
+- **Transit Fallback Layers**: When the dedicated transit archive is unreachable and the `openmaptiles` fallback is used, route/stop layers are now filtered to transit classes only. Previously `transportation` drew every road/path and `poi` drew a circle and label for every shop/POI in the transport view. Dedicated-archive layers remain unfiltered.
+- **Tests**: Added coverage for the `openmaptiles` transit fallback filters and for the unfiltered dedicated-archive case.
+
 ## [2.0.1] - 2026-12-25
 
 ### Fixed

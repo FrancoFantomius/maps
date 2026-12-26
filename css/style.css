@@ -11,26 +11,29 @@
 
 /* ─── CSS Theme Tokens ─── */
 :root {
+  /* Browser-driven color scheme: native controls, scrollbars and
+     `light-dark()` below follow the scheme selected via
+     ThemeController (light / dark / system -> .dark / data-theme). */
+  color-scheme: light;
+  accent-color: var(--md-sys-color-primary);
   --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-display: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-
-  /* Material Design 3 Tokens */
-  --md-sys-color-primary: #4f46e5;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #ffffff;
-  --md-sys-color-on-primary-container: #1e1b4b;
-  --md-sys-color-surface: #f8fafc;
-  --md-sys-color-on-surface: #0f172a;
-  --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #f8fafc;
-  --md-sys-color-surface-container: #ffffff;
-  --md-sys-color-surface-container-high: #f1f5f9;
-  --md-sys-color-surface-container-highest: #e2e8f0;
-  --md-sys-color-on-surface-variant: #475569;
-  --md-sys-color-outline: #cbd5e1;
-  --md-sys-color-outline-variant: #e2e8f0;
-  --md-sys-color-inverse-surface: #0f172a;
-  --md-sys-color-inverse-on-surface: #f8fafc;
+  --md-sys-color-primary: light-dark(#4f46e5, #818cf8);
+  --md-sys-color-on-primary: light-dark(#ffffff, #1e1b4b);
+  --md-sys-color-primary-container: light-dark(#ffffff, #1e293b);
+  --md-sys-color-on-primary-container: light-dark(#1e1b4b, #f8fafc);
+  --md-sys-color-surface: light-dark(#f8fafc, #0b0f19);
+  --md-sys-color-on-surface: light-dark(#0f172a, #f8fafc);
+  --md-sys-color-surface-container-lowest: light-dark(#ffffff, #0b0f19);
+  --md-sys-color-surface-container-low: light-dark(#f8fafc, #0f172a);
+  --md-sys-color-surface-container: light-dark(#ffffff, #111827);
+  --md-sys-color-surface-container-high: light-dark(#f1f5f9, #1e293b);
+  --md-sys-color-surface-container-highest: light-dark(#e2e8f0, #334155);
+  --md-sys-color-on-surface-variant: light-dark(#475569, #cbd5e1);
+  --md-sys-color-outline: light-dark(#cbd5e1, #475569);
+  --md-sys-color-outline-variant: light-dark(#e2e8f0, #334155);
+  --md-sys-color-inverse-surface: light-dark(#0f172a, #f8fafc);
+  --md-sys-color-inverse-on-surface: light-dark(#f8fafc, #0f172a);
   --md-sys-elevation-level1: 0 1px 3px 1px rgba(0, 0, 0, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --md-sys-elevation-level2: 0 2px 6px 2px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
   --md-sys-elevation-level3: 0 4px 8px 3px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.08);
@@ -38,110 +41,74 @@
   --md-sys-shape-corner-medium: 12px;
   --md-sys-shape-corner-large: 16px;
   --md-sys-typescale-font-family: var(--font-sans);
-
-  /* Surfaces & Backgrounds */
-  --bg-body: #f8fafc;
-  --bg-card: rgba(255, 255, 255, 0.9);
-  --bg-card-solid: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-hover: #e2e8f0;
-
-  /* Typography */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
-
-  /* Borders & Dividers */
-  --border-subtle: rgba(226, 232, 240, 0.8);
-  --border-card: rgba(226, 232, 240, 0.6);
-  --border-strong: #cbd5e1;
-
-  /* Accent Colors */
-  --color-indigo: #4f46e5;
-  --color-indigo-hover: #4338ca;
-  --color-indigo-subtle: #eef2ff;
-  --color-indigo-text: #4338ca;
-
-  --color-blue: #2563eb;
-  --color-blue-hover: #1d4ed8;
-  --color-blue-subtle: #eff6ff;
-
-  --color-teal: #0d9488;
-  --color-teal-hover: #0f766e;
-  --color-teal-subtle: #f0fdfa;
-
-  --color-emerald: #059669;
-  --color-emerald-hover: #047857;
-  --color-emerald-subtle: #ecfdf5;
-
-  --color-red: #ef4444;
-  --color-red-hover: #dc2626;
-  --color-red-subtle: #fef2f2;
-
+  --bg-body: light-dark(#f8fafc, #0b0f19);
+  --bg-card: light-dark(rgba(255, 255, 255, 0.9), rgba(15, 23, 42, 0.9));
+  --bg-card-solid: light-dark(#ffffff, #111827);
+  --bg-subtle: light-dark(#f1f5f9, #1e293b);
+  --bg-hover: light-dark(#e2e8f0, #334155);
+  --text-primary: light-dark(#0f172a, #f8fafc);
+  --text-secondary: light-dark(#475569, #cbd5e1);
+  --text-muted: light-dark(#94a3b8, #64748b);
+  --border-subtle: light-dark(rgba(226, 232, 240, 0.8), rgba(255, 255, 255, 0.08));
+  --border-card: light-dark(rgba(226, 232, 240, 0.6), rgba(255, 255, 255, 0.08));
+  --border-strong: light-dark(#cbd5e1, #334155);
+  --color-indigo: light-dark(#4f46e5, #6366f1);
+  --color-indigo-hover: light-dark(#4338ca, #4f46e5);
+  --color-indigo-subtle: light-dark(#eef2ff, rgba(99, 102, 241, 0.15));
+  --color-indigo-text: light-dark(#4338ca, #818cf8);
+  --color-blue: light-dark(#2563eb, #3b82f6);
+  --color-blue-hover: light-dark(#1d4ed8, #2563eb);
+  --color-blue-subtle: light-dark(#eff6ff, rgba(59, 130, 246, 0.15));
+  --color-teal: light-dark(#0d9488, #14b8a6);
+  --color-teal-hover: light-dark(#0f766e, #0d9488);
+  --color-teal-subtle: light-dark(#f0fdfa, rgba(20, 184, 166, 0.15));
+  --color-emerald: light-dark(#059669, #10b981);
+  --color-emerald-hover: light-dark(#047857, #059669);
+  --color-emerald-subtle: light-dark(#ecfdf5, rgba(16, 185, 129, 0.15));
+  --color-red: light-dark(#ef4444, #f87171);
+  --color-red-hover: light-dark(#dc2626, #ef4444);
+  --color-red-subtle: light-dark(#fef2f2, rgba(239, 68, 68, 0.15));
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
 
-html.dark, .dark {
-  /* Material Design 3 Tokens (Dark) */
-  --md-sys-color-primary: #818cf8;
-  --md-sys-color-on-primary: #1e1b4b;
-  --md-sys-color-primary-container: #1e293b;
-  --md-sys-color-on-primary-container: #f8fafc;
-  --md-sys-color-surface: #0b0f19;
-  --md-sys-color-on-surface: #f8fafc;
-  --md-sys-color-surface-container-lowest: #0b0f19;
-  --md-sys-color-surface-container-low: #0f172a;
-  --md-sys-color-surface-container: #111827;
-  --md-sys-color-surface-container-high: #1e293b;
-  --md-sys-color-surface-container-highest: #334155;
-  --md-sys-color-on-surface-variant: #cbd5e1;
-  --md-sys-color-outline: #475569;
-  --md-sys-color-outline-variant: #334155;
-  --md-sys-color-inverse-surface: #f8fafc;
-  --md-sys-color-inverse-on-surface: #0f172a;
+/* Browser palette: when the browser exposes its accent system
+   colors, the M3 primary (and the --color-indigo alias used across
+   the app) follows the OS/browser accent instead of a fixed purple.
+   The indigo values in :root remain the fallback for browsers
+   without AccentColor (e.g. Chrome < 149, Safari < 16.5). */
+@supports (color: AccentColor) {
+  :root {
+    --md-sys-color-primary: AccentColor;
+    --md-sys-color-on-primary: AccentColorText;
+    --md-sys-color-primary-container: AccentColor;
+    --md-sys-color-on-primary-container: AccentColorText;
+    --color-indigo: AccentColor;
+    --color-indigo-hover: AccentColor;
+    --color-indigo-subtle: AccentColor;
+    --color-indigo-text: AccentColor;
+  }
+  @supports (color: color-mix(in srgb, red, blue)) {
+    :root {
+      --md-sys-color-primary-container: color-mix(in srgb, AccentColor 15%, light-dark(#ffffff, #111827));
+      --md-sys-color-on-primary-container: AccentColor;
+      --color-indigo-hover: light-dark(color-mix(in srgb, AccentColor 85%, #000000), color-mix(in srgb, AccentColor 85%, #ffffff));
+      --color-indigo-subtle: color-mix(in srgb, AccentColor 15%, light-dark(#ffffff, #111827));
+    }
+  }
+}
+
+html.dark, html[data-theme='dark'] {
+  /* Single palette, resolved by the browser: color values come from
+     the `light-dark()` pairs in :root, not a duplicated dark block.
+     Shadows/elevations are not colors, so they keep explicit dark values. */
+  color-scheme: dark;
   --md-sys-elevation-level1: 0 1px 3px 1px rgba(0, 0, 0, 0.35);
   --md-sys-elevation-level2: 0 2px 6px 2px rgba(0, 0, 0, 0.4);
   --md-sys-elevation-level3: 0 4px 8px 3px rgba(0, 0, 0, 0.45);
   --md-sys-elevation-level4: 0 6px 10px 4px rgba(0, 0, 0, 0.5);
-
-  --bg-body: #0b0f19;
-  --bg-card: rgba(15, 23, 42, 0.9);
-  --bg-card-solid: #111827;
-  --bg-subtle: #1e293b;
-  --bg-hover: #334155;
-
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #64748b;
-
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-card: rgba(255, 255, 255, 0.08);
-  --border-strong: #334155;
-
-  --color-indigo: #6366f1;
-  --color-indigo-hover: #4f46e5;
-  --color-indigo-subtle: rgba(99, 102, 241, 0.15);
-  --color-indigo-text: #818cf8;
-
-  --color-blue: #3b82f6;
-  --color-blue-hover: #2563eb;
-  --color-blue-subtle: rgba(59, 130, 246, 0.15);
-
-  --color-teal: #14b8a6;
-  --color-teal-hover: #0d9488;
-  --color-teal-subtle: rgba(20, 184, 166, 0.15);
-
-  --color-emerald: #10b981;
-  --color-emerald-hover: #059669;
-  --color-emerald-subtle: rgba(16, 185, 129, 0.15);
-
-  --color-red: #f87171;
-  --color-red-hover: #ef4444;
-  --color-red-subtle: rgba(239, 68, 68, 0.15);
-
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.5);
@@ -325,11 +292,11 @@ button, input, select, textarea {
 }
 
 .bg-indigo-600 {
-  background-color: #4f46e5 !important;
+  background-color: var(--color-indigo) !important;
 }
 
 .text-indigo-600 {
-  color: #4f46e5 !important;
+  color: var(--color-indigo) !important;
 }
 
 .text-red-500 {

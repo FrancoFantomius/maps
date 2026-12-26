@@ -1,7 +1,7 @@
 // maps Map Engine Module (Facade Pattern) - js/MapService.js
 
 import * as maplibregl from 'maplibre-gl';
-import { MarkerController, createPathPin } from '../markers/index.js';
+import { MarkerController, createPathPin, browserAccentColor } from '../markers/index.js';
 import { MeasurementController } from '../measurement/index.js';
 import { RoutingController } from '../routing/index.js';
 import { GPSController } from '../gps/index.js';
@@ -643,7 +643,7 @@ export const MapService = {
                 type: 'line',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
                 paint: {
-                    'line-color': '#6366f1',
+                    'line-color': browserAccentColor('#6366f1'),
                     'line-width': 10,
                     'line-opacity': 0.4
                 }
@@ -656,7 +656,7 @@ export const MapService = {
                 type: 'line',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
                 paint: {
-                    'line-color': '#4f46e5',
+                    'line-color': browserAccentColor('#4f46e5'),
                     'line-width': 3,
                     'line-opacity': 0.9
                 }

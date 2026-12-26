@@ -8,6 +8,20 @@ export const colorPalette = {
     nature: { main: '#10b981', fill: '#34d399', emoji: '🌿', svg: 'M2 22h20v-2h-3l-3.23-6.46L19 12h-3l-3.32-6.64L15 4H9l2.32 4.64L8 10H5l3.23 6.46L5 18H2v4z' }
 };
 
+// Browser palette: resolve the M3 primary (AccentColor when supported)
+// to a concrete color for SVG/canvas rendering; falls back to the
+// palette's static color where no document style is available (tests).
+export function browserAccentColor(fallback) {
+    try {
+        const value = typeof document !== 'undefined'
+            && document.documentElement
+            && getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary');
+        return value && value.trim() ? value.trim() : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
 export function createPin(category = 'poi', colorOverride = null, content = null) {
     const config = colorPalette[category] || colorPalette.poi;
     const el = document.createElement('div');
@@ -15,7 +29,7 @@ export function createPin(category = 'poi', colorOverride = null, content = null
     el.style.cursor = 'pointer';
     el.style.width = '34px';
     el.style.height = '42px';
-    const displayColor = colorOverride || config.main;
+    const displayColor = colorOverride || ((category === 'poi' || category === 'home') ? browserAccentColor(config.main) : config.main);
     const isCustomContent = content !== null && content !== undefined;
     const displayContent = isCustomContent ? content : config.emoji;
     const fontStyle = isCustomContent

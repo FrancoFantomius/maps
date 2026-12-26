@@ -49,13 +49,13 @@
 /* Unified Active State (M3 Primary Container Accent) */
 .map-control-fab.is-active,
 .map-control-fab[active] {
-  --md-sys-color-primary-container: var(--color-indigo, #4f46e5);
+  --md-sys-color-primary-container: var(--color-indigo);
   --md-sys-color-on-primary-container: #ffffff;
 }
 
 .dark .map-control-fab.is-active,
 .dark .map-control-fab[active] {
-  --md-sys-color-primary-container: var(--color-indigo, #6366f1);
+  --md-sys-color-primary-container: var(--color-indigo);
   --md-sys-color-on-primary-container: #ffffff;
 }
 
@@ -89,11 +89,11 @@
 
 .compass-rotate-btn:hover {
   transform: scale(1.06);
-  --md-sys-color-on-primary-container: var(--color-indigo, #4f46e5);
+  --md-sys-color-on-primary-container: var(--color-indigo);
 }
 
 .dark .compass-rotate-btn:hover {
-  --md-sys-color-on-primary-container: var(--color-indigo, #818cf8);
+  --md-sys-color-on-primary-container: var(--color-indigo);
 }
 
 .compass-rotate-btn:active {

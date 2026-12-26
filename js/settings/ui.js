@@ -194,7 +194,7 @@ export function setupSettingsUI(MapService) {
         }
     });
 
-    // Map Squares: Map, Satellite, Bike Paths, Trekking Paths, Transports, Topological
+    // Map Squares: Map, Satellite, Topological, Trekking Paths, Transports, Bike Paths
     const btnMapStreet = document.getElementById('btn-map-type-street');
     const btnMapSatellite = document.getElementById('btn-map-type-satellite');
     const btnMapBike = document.getElementById('btn-map-type-bike');

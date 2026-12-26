@@ -175,13 +175,13 @@ html.dark md-bottom-sheet#settings-panel,
 
 /* Selected state: square has a border, name underneath boldened */
 .map-type-item.is-selected .map-type-preview-box {
-  border-color: var(--color-indigo, #4f46e5);
-  box-shadow: 0 0 0 1px var(--color-indigo, #4f46e5), var(--md-sys-elevation-level2, 0 2px 6px rgba(0, 0, 0, 0.15));
+  border-color: var(--color-indigo);
+  box-shadow: 0 0 0 1px var(--color-indigo), var(--md-sys-elevation-level2, 0 2px 6px rgba(0, 0, 0, 0.15));
 }
 
 .dark .map-type-item.is-selected .map-type-preview-box {
-  border-color: var(--color-indigo, #6366f1);
-  box-shadow: 0 0 0 1px var(--color-indigo, #6366f1), 0 2px 8px rgba(0, 0, 0, 0.5);
+  border-color: var(--color-indigo);
+  box-shadow: 0 0 0 1px var(--color-indigo), 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .map-type-item.is-selected .map-type-name {

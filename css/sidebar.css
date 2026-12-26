@@ -122,7 +122,7 @@
   height: 1.25rem;
   padding: 0 6px;
   border-radius: 9999px;
-  background-color: var(--color-indigo, #6366f1);
+  background-color: var(--color-indigo);
   color: #ffffff;
   font-size: 0.6875rem;
   font-weight: 700;
@@ -313,7 +313,7 @@
 
 .path-leading-icon {
   font-size: 1.25rem;
-  color: var(--color-indigo, #6366f1);
+  color: var(--color-indigo);
 }
 
 .path-actions-end {
@@ -483,7 +483,7 @@
 }
 
 .sheet-shop-link {
-  color: var(--color-indigo, #6366f1);
+  color: var(--color-indigo);
   text-decoration: none;
   word-break: break-all;
   font-weight: 500;
@@ -524,7 +524,7 @@
   gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-indigo, #6366f1);
+  color: var(--color-indigo);
   text-decoration: none;
   margin-top: 0.25rem;
 }
@@ -717,7 +717,7 @@
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--md-sys-color-primary, #6366f1);
+  color: var(--md-sys-color-primary);
   cursor: pointer;
   border-radius: 4px;
 }
@@ -909,7 +909,7 @@
 .nav-input-box md-text-field md-icon-button[slot="trailing-icon"] {
   --md-icon-button-size: 36px;
   --md-icon-button-icon-size: 20px;
-  color: var(--md-sys-color-primary, #6750a4);
+  color: var(--md-sys-color-primary);
   margin-right: -4px;
 }
 
@@ -1037,7 +1037,7 @@
   width: 1.25rem;
   height: 1.25rem;
   border: 2.5px solid var(--border-subtle, rgba(0, 0, 0, 0.1));
-  border-top-color: var(--color-indigo, #6366f1);
+  border-top-color: var(--color-indigo);
   border-radius: 50%;
   animation: sheet-spin 0.7s linear infinite;
 }
@@ -1078,7 +1078,7 @@
   justify-content: center;
   padding: 2px 8px;
   border-radius: 6px;
-  background-color: var(--color-indigo, #6366f1);
+  background-color: var(--color-indigo);
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 700;

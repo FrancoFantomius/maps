@@ -153,6 +153,32 @@ describe('TransitOverlay lifecycle and vector integration', () => {
         expect(mockMap.addLayer).toHaveBeenCalledWith(expect.objectContaining({ id: 'transit-vector-routes', source: 'openmaptiles' }));
     });
 
+    it('restricts openmaptiles fallback layers to transit lines and stops only', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })));
+        TransitOverlay.setup(mockMap, true);
+        await new Promise(r => setTimeout(r, 0));
+
+        // `transportation` also holds roads/paths: only transit classes.
+        const transitRouteFilter = ['all',
+            ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false],
+            ['match', ['get', 'class'], ['rail', 'transit', 'tram', 'subway', 'light_rail'], true, false]];
+        expect(layers['transit-vector-routes'].filter).toEqual(transitRouteFilter);
+        expect(layers['transit-vector-routes-casing'].filter).toEqual(transitRouteFilter);
+        expect(layers['transit-vector-routes-label'].filter).toEqual([...transitRouteFilter, ['has', 'ref']]);
+
+        // `poi` also holds every shop: only transit classes, not every POI.
+        const transitStopFilter = ['match', ['get', 'class'], ['airport', 'bus', 'rail', 'ferry', 'transit'], true, false];
+        expect(layers['transit-vector-stops'].filter).toEqual(transitStopFilter);
+        expect(layers['transit-vector-stops-label'].filter).toEqual(['all', transitStopFilter, ['has', 'name']]);
+    });
+
+    it('leaves dedicated transit archive layers unfiltered', async () => {
+        TransitOverlay.setup(mockMap, true);
+        await new Promise(r => setTimeout(r, 0));
+        expect(layers['transit-vector-stops'].filter).toBeUndefined();
+        expect(layers['transit-vector-routes'].filter).toBeUndefined();
+    });
+
     it('updates vector source url when setVectorSourceUrl is called', () => {
         TransitOverlay.setup(mockMap, true);
         const newUrl = 'pmtiles://https://example.com/custom-transit.pmtiles';

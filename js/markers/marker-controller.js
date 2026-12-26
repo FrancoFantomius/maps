@@ -88,7 +88,7 @@ export const MarkerController = {
         const home = MapService.getHomeAddress();
         if (!home || !MapService.map) return;
 
-        const el = this.createPin('home', '#4f46e5');
+        const el = this.createPin('home');
 
         const popup = MapService.createPopup({
             offset: [0, -35],

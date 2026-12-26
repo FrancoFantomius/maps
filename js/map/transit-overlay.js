@@ -285,6 +285,20 @@ export const TransitOverlay = {
 
         const sourceId = this.map.getSource('transit-vector-source') ? 'transit-vector-source' : 'openmaptiles';
         const sourceLayer = sourceId === 'transit-vector-source' ? 'transit' : 'transportation';
+        // The dedicated transit archive only contains lines/stops, so its
+        // layers need no filter. The openmaptiles fallback layers do:
+        // `transportation` also holds every road/path and `poi` every
+        // shop/POI, so without these filters the transport view draws
+        // non-transit features (e.g. a circle + label for every shop).
+        const isFallback = sourceId === 'openmaptiles';
+        const routeFilter = isFallback
+            ? ['all', ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false], ['match', ['get', 'class'], ['rail', 'transit', 'tram', 'subway', 'light_rail'], true, false]]
+            : undefined;
+        const routeLabelFilter = isFallback ? [...routeFilter, ['has', 'ref']] : ['has', 'ref'];
+        const stopFilter = isFallback
+            ? ['match', ['get', 'class'], ['airport', 'bus', 'rail', 'ferry', 'transit'], true, false]
+            : undefined;
+        const stopLabelFilter = isFallback ? ['all', stopFilter, ['has', 'name']] : ['has', 'name'];
 
         // 1. Vector routes line casing
         if (!this.map.getLayer('transit-vector-routes-casing')) {
@@ -293,6 +307,7 @@ export const TransitOverlay = {
                 type: 'line',
                 source: sourceId,
                 'source-layer': sourceLayer,
+                ...(routeFilter ? { filter: routeFilter } : {}),
                 layout: {
                     visibility: vis,
                     'line-cap': 'round',
@@ -313,6 +328,7 @@ export const TransitOverlay = {
                 type: 'line',
                 source: sourceId,
                 'source-layer': sourceLayer,
+                ...(routeFilter ? { filter: routeFilter } : {}),
                 layout: {
                     visibility: vis,
                     'line-cap': 'round',
@@ -349,7 +365,7 @@ export const TransitOverlay = {
                 source: sourceId,
                 'source-layer': sourceLayer,
                 minzoom: 12,
-                filter: ['has', 'ref'],
+                filter: routeLabelFilter,
                 layout: {
                     visibility: vis,
                     'symbol-placement': 'line',
@@ -378,6 +394,7 @@ export const TransitOverlay = {
                 source: sourceId,
                 'source-layer': stopSourceLayer,
                 minzoom: 13,
+                ...(stopFilter ? { filter: stopFilter } : {}),
                 layout: {
                     visibility: vis
                 },
@@ -411,7 +428,7 @@ export const TransitOverlay = {
                 source: sourceId,
                 'source-layer': stopSourceLayer,
                 minzoom: 14,
-                filter: ['has', 'name'],
+                filter: stopLabelFilter,
                 layout: {
                     visibility: vis,
                     'text-field': ['get', 'name'],
