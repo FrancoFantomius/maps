@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@filen/sdk": "^0.4.2",
-    "@fontsource/roboto": "^5.3.1",
+    "@fontsource/roboto": "^6.0.1",
     "@francofantomius/material-components": "^1.4.1",
     "lit": "^3.3.3",
     "maplibre-gl": "^6.23.1",
